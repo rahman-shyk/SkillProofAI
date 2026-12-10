@@ -1,92 +1,123 @@
+import { useState } from "react";
 import {
-  ArrowUpRight, ArrowDownRight, BriefcaseBusiness, Users, ClipboardCheck, Clock3,
-  ChartNoAxesColumnIncreasing, CircleAlert, CheckCircle2, Plus, Download, CalendarDays,
-  MoreHorizontal
+  ArrowUpRight, Check, CalendarClock, ClipboardCheck, Download, Eye, FileText, Mail,
+  MessageCircle, Plus, Sparkles, MoreHorizontal, Activity
 } from "lucide-react";
-import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from "recharts";
 import { candidates, jobs } from "../../data/mockData";
 
-const stats = [
-  { label: "Active Jobs", value: "12", change: "+2 this month", trend: "up", icon: BriefcaseBusiness },
-  { label: "Total Candidates", value: "248", change: "+18 this week", trend: "up", icon: Users },
-  { label: "Assessments Completed", value: "184", change: "+12.5%", trend: "up", icon: ClipboardCheck },
-  { label: "Pending Evaluations", value: "8", change: "Requires attention", trend: "warn", icon: Clock3 },
-  { label: "Average Candidate Score", value: "78.5%", change: "+4.2%", trend: "up", icon: ChartNoAxesColumnIncreasing },
-  { label: "Hiring Conversion", value: "24%", change: "+3.1%", trend: "up", icon: ArrowUpRight },
+const stages = [
+  ["Applied", 248], ["Invited", 204], ["Started", 176], ["Completed", 148],
+  ["Evaluated", 142], ["Shortlisted", 64], ["Hired", 9],
 ];
-
-const trendData = [
-  { month: "Jul", completed: 88, average: 68 }, { month: "Aug", completed: 112, average: 71 },
-  { month: "Sep", completed: 98, average: 70 }, { month: "Oct", completed: 146, average: 74 },
-  { month: "Nov", completed: 154, average: 76 }, { month: "Dec", completed: 184, average: 79 },
-];
-
-const pipeline = [
-  ["Applied", 248], ["Invited", 204], ["Started", 176], ["Completed", 184],
-  ["Evaluated", 142], ["Shortlisted", 64], ["Rejected", 38],
-];
+const CURRENT = 4;
+const skills = [["React", 94, 70], ["JavaScript", 90, 72], ["CSS", 78, 65], ["Git", 66, 60], ["Testing", 52, 68]];
+const statusClass = s => `status status-${s.toLowerCase().replace(" ", "-")}`;
 
 export default function Dashboard({ toast }) {
+  const [tab, setTab] = useState("candidates");
+  const top = candidates[0];
+  const [first, ...rest] = top.name.split(" ");
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
   return (
     <>
-      <section className="page-header">
-        <div><p className="eyebrow">THURSDAY, DECEMBER 10</p><h1>Good morning, John <span>👋</span></h1><p>Here's what's happening with your hiring pipeline today.</p></div>
-        <div className="header-actions"><button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16} />Export report</button><button className="primary-button" onClick={() => toast("Create Job form opened")}><Plus size={17} />Create Job</button></div>
-      </section>
+      <header className="d-head">
+        <div><small>{today}</small><h1>Hiring overview</h1></div>
+        <div className="header-actions">
+          <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16} />Export</button>
+          <button className="primary-button" onClick={() => toast("Create Job form opened")}><Plus size={17} />Create job</button>
+        </div>
+      </header>
 
-      <section className="stats-grid six-stats">
-        {stats.map(({ label, value, change, trend, icon: Icon }) => (
-          <article className="stat-card" key={label}>
-            <div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={17} /></span></div>
-            <strong className="stat-value">{value}</strong>
-            <span className={`stat-change ${trend === "warn" ? "warning" : ""}`}>
-              {trend === "up" ? <ArrowUpRight size={13} /> : trend === "warn" ? <CircleAlert size={13} /> : <ArrowDownRight size={13} />}{change}
-            </span>
-          </article>
-        ))}
-      </section>
+      <section className="d-grid">
+        <article className="d-card d-hero">
+          <div className="d-photo">{top.initials}</div>
+          <div className="d-hero-body">
+            <div className="d-chips"><span className="chip dark"><Sparkles size={12} />Needs your decision</span><span className="chip">{top.status}</span></div>
+            <h2 className="d-name">{first}<br /><em>{rest.join(" ")}</em></h2>
+            <p className="d-meta">{top.role} · {top.experience} · Assessed {top.date}</p>
+            <span className="d-sticker">{top.score}% match</span>
+            <div className="d-chips">{top.skills.map(s => <span className="chip ghost" key={s}>{s}</span>)}</div>
+            <div className="d-actions">
+              <button className="round" aria-label="Email candidate" onClick={() => toast(`Email draft for ${top.name}`)}><Mail size={18} /></button>
+              <button className="round" aria-label="Message candidate" onClick={() => toast("Message opened")}><MessageCircle size={18} /></button>
+              <button className="primary-button" onClick={() => toast(`Opening report for ${top.name}`)}><FileText size={16} />Open report</button>
+            </div>
+          </div>
+        </article>
 
-      <section className="analytics-grid">
-        <article className="panel pipeline-panel">
-          <div className="panel-heading"><div><h2>Candidate pipeline</h2><p>Distribution across every hiring stage</p></div><button className="date-button" onClick={() => toast("Date range selector opened")}><CalendarDays size={14} />Last 30 days</button></div>
-          <div className="pipeline-list">{pipeline.map(([label, value], index) => (
-            <div className="pipeline-row" key={label}><span>{label}</span><div className="pipeline-track"><i style={{ width: `${Math.max(16, value / 248 * 100)}%`, opacity: 1 - index * 0.09 }} /></div><strong>{value}</strong></div>
-          ))}</div>
+        <article className="d-card">
+          <div className="d-label">Awaiting review<span className="d-round"><ClipboardCheck size={16} /></span></div>
+          <div className="d-big">8</div><div className="d-sub"><b>4</b> waiting over 48 hours</div>
         </article>
-        <article className="panel trend-panel">
-          <div className="panel-heading"><div><h2>Assessment performance</h2><p>Completed assessments and average score</p></div><div className="chart-legend"><span><i className="blue-dot" />Completed</span><span><i className="navy-dot" />Avg. score</span></div></div>
-          <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={trendData} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
-              <defs><linearGradient id="completed" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#315fea" stopOpacity={0.18}/><stop offset="95%" stopColor="#315fea" stopOpacity={0}/></linearGradient></defs>
-              <CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fontSize:10, fill:"#8b96a8"}}/><YAxis axisLine={false} tickLine={false} tick={{fontSize:10, fill:"#8b96a8"}}/><Tooltip contentStyle={{border:"1px solid #e8ecf3", borderRadius:8, fontSize:11}}/>
-              <Area type="monotone" dataKey="completed" stroke="#315fea" strokeWidth={2} fill="url(#completed)"/><Area type="monotone" dataKey="average" stroke="#14233f" strokeWidth={2} fill="transparent"/>
-            </AreaChart>
-          </ResponsiveContainer></div>
+        <article className="d-card">
+          <div className="d-label">Avg. score<span className="d-bars">{[40, 52, 48, 70, 76, 100].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span></div>
+          <div className="d-big">78.5%</div><div className="d-sub"><b>+4.2 pts</b> vs last month</div>
         </article>
-      </section>
-
-      <section className="dashboard-bottom">
-        <article className="panel candidates-panel">
-          <div className="panel-heading"><div><h2>Recent candidates</h2><p>Latest assessment results</p></div><button className="text-button" onClick={() => toast("Showing all candidates")}>View all <ArrowUpRight size={15}/></button></div>
-          <div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Applied position</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>
-            {candidates.slice(0, 4).map(candidate => <tr key={candidate.name}><td><div className="candidate-cell"><span className="avatar">{candidate.initials}</span><div><strong>{candidate.name}</strong><small>{candidate.email}</small></div></div></td><td>{candidate.role}</td><td><strong className="score">{candidate.score}%</strong></td><td><span className={`status ${candidate.status === "Completed" ? "status-green" : candidate.status === "Shortlisted" ? "status-blue" : "status-orange"}`}>{candidate.status}</span></td><td><button className="table-menu" onClick={() => toast(`Actions opened for ${candidate.name}`)}><MoreHorizontal size={16}/></button></td></tr>)}
-          </tbody></table></div>
+        <article className="d-card d-lime">
+          <div className="d-label">Open roles<span className="d-round"><Activity size={16} /></span></div>
+          <div className="d-big">12</div><div className="d-sub">42 applicants on Junior React</div>
         </article>
-        <article className="panel active-jobs">
-          <div className="panel-heading"><div><h2>Active jobs</h2><p>Recently published positions</p></div></div>
-          <div className="job-mini-list">{jobs.slice(0, 3).map(job => <button key={job.title} onClick={() => toast(`${job.title} opened`)}><span className="job-mini-icon"><BriefcaseBusiness size={16}/></span><div><strong>{job.title}</strong><small>{job.applicants} applicants · {job.department}</small></div><span className={`status ${job.status === "Active" ? "status-green" : "status-orange"}`}>{job.status}</span></button>)}</div>
+        <article className="d-card d-black">
+          <div className="d-label">Next deadline<span className="d-round"><CalendarClock size={16} /></span></div>
+          <div className="d-big">16 Dec</div><div className="d-sub"><b>3 invitations</b> expire · Frontend Practical</div>
         </article>
       </section>
 
-      <section className="bottom-grid">
-        <article className="panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Latest workspace updates</p></div></div><div className="activity-list">
-          {[["purple","A new candidate applied","Ayesha Khan applied for React Developer","12 minutes"],["green","Assessment completed","Hamza Ahmed submitted an assessment","1 hour"],["orange","Review pending","Ayesha Khan needs an evaluation","3 hours"],["blue","Job published","Junior React Developer is now live","Yesterday"]].map(([tone,title,copy,time]) => <div className="activity-item" key={title}><span className={`activity-icon ${tone}`}>{tone === "purple" ? <Users size={15}/> : tone === "green" ? <CheckCircle2 size={15}/> : tone === "orange" ? <CircleAlert size={15}/> : <BriefcaseBusiness size={15}/>}</span><div><strong>{title}</strong><p>{copy}</p></div><small>{time} ago</small></div>)}
-        </div></article>
-        <article className="panel"><div className="panel-heading"><div><h2>Pending actions</h2><p>Items requiring attention</p></div><span className="action-count">6</span></div><div className="pending-list">
-          {[["8 assessments waiting for review","Evaluation Center"],["3 invitations expire soon","Invitations"],["2 jobs need assessments","Jobs"]].map(([label,link]) => <button key={label} onClick={() => toast(`${link} opened`)}><span className="pending-dot"/><div><strong>{label}</strong><small>{link}</small></div><ArrowUpRight size={15}/></button>)}
-        </div></article>
+      <section className="d-card d-journey">
+        <div className="d-jhead"><h2>Hiring journey</h2><span className="chip">Junior React Developer</span><small>Stage {CURRENT + 1} of {stages.length}</small></div>
+        <div className="d-steps">
+          {stages.map(([name, count], i) => (
+            <div key={name} className={`d-step ${i < CURRENT ? "done" : i === CURRENT ? "now" : ""}`}>
+              <span className="d-dot">{i < CURRENT ? <Check size={16} /> : i === CURRENT ? <Eye size={16} /> : null}</span>
+              <strong>{name}</strong><small>{i === CURRENT ? `${count} · 8 to review` : count}</small>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="d-lower">
+        <article className="d-card">
+          <div className="d-tabrow">
+            <div className="d-tabs">
+              <button className={tab === "candidates" ? "on" : ""} onClick={() => setTab("candidates")}>Candidates<sup>{candidates.length}</sup></button>
+              <button className={tab === "jobs" ? "on" : ""} onClick={() => setTab("jobs")}>Jobs<sup>{jobs.length}</sup></button>
+            </div>
+            <button className="text-button" onClick={() => toast("Showing everything")}>View all <ArrowUpRight size={15} /></button>
+          </div>
+          <div className="table-wrap">
+            {tab === "candidates" ? (
+              <table><thead><tr><th>Candidate</th><th>Role</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>
+                {candidates.map(c => <tr key={c.name}>
+                  <td><div className="candidate-cell"><span className="avatar">{c.initials}</span><div><strong>{c.name}</strong><small>{c.date}</small></div></div></td>
+                  <td>{c.role}</td>
+                  <td><div className="d-score"><span><i style={{ width: `${c.score}%` }} /></span>{c.score}</div></td>
+                  <td><span className={statusClass(c.status)}>{c.status}</span></td>
+                  <td><button className="table-menu" onClick={() => toast(`Actions for ${c.name}`)}><MoreHorizontal size={16} /></button></td>
+                </tr>)}
+              </tbody></table>
+            ) : (
+              <table><thead><tr><th>Role</th><th>Department</th><th>Applicants</th><th>Assessment</th><th>Status</th></tr></thead><tbody>
+                {jobs.map(j => <tr key={j.title}>
+                  <td><strong className="table-title">{j.title}</strong></td><td>{j.department}</td><td>{j.applicants}</td><td>{j.assessment}</td>
+                  <td><span className={statusClass(j.status)}>{j.status}</span></td>
+                </tr>)}
+              </tbody></table>
+            )}
+          </div>
+        </article>
+
+        <article className="d-card">
+          <div className="panel-heading"><div><h2>Skill breakdown</h2><p>{top.name} vs role benchmark</p></div></div>
+          {skills.map(([name, value, bench]) => (
+            <div className="d-skill" key={name}>
+              <div><span>{name}</span><b>{value}</b></div>
+              <span className="d-track" style={{ display: "block" }}><i style={{ width: `${value}%` }} /><u style={{ left: `${bench}%` }} /></span>
+            </div>
+          ))}
+          <div className="d-legend"><span><i />Candidate</span><span><u />Role benchmark</span></div>
+          <div className="d-ai"><b><Sparkles size={14} />AI summary</b>Strong component design and state handling. Testing sits below the benchmark, worth probing in interview. Decision support only.</div>
+        </article>
       </section>
     </>
   );

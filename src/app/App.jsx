@@ -9,6 +9,7 @@ import {
 import Dashboard from "../features/dashboard/Dashboard";
 import ManagementPages from "../features/management/ManagementPages";
 import "./app.css";
+import "./theme.css";
 
 const navigation = [
   { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
@@ -59,6 +60,7 @@ function Sidebar({ open, collapsed, closeMobile }) {
             </div>
           ))}
         </nav>
+        <div className="assist"><b><Sparkles size={14} />AI assist</b>4 reports are ready for your review.<br /><button onClick={() => toast("Opening Evaluation Center")}>Review now</button></div>
         <div className="sidebar-profile">
           <div className="company-avatar">TN</div>
           <div className="profile-copy"><strong>TechNova Solutions</strong><span>John Doe · HR Manager</span></div>
@@ -78,7 +80,7 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
 
   useEffect(() => {
     const handler = event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLower && event.key.toLower() === "k") {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault(); setSearchOpen(true);
       }
     };
