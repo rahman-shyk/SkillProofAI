@@ -19,6 +19,32 @@
 body {
   background: var(--bg);
 }
+* {
+  scrollbar-color: var(--lilac) transparent;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--lilac);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a995e8;
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--lilac-ink);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
 
 /* shell: one big rounded frame */
 .app-shell {
