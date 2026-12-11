@@ -1,140 +1,184 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BrowserRouter, NavLink, Routes, Route, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users,
-  FileBarChart, Settings, Search, Bell, Plus, ArrowUpRight,
-  Clock3, CheckCircle2, CircleAlert, Menu, X, Sparkles
+  LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users, Mail, ScanLine,
+  FileBarChart, GitCompareArrows, ChartNoAxesCombined, Lightbulb, UserRoundCog,
+  History, Settings, Search, Bell, HelpCircle, ChevronDown, PanelLeftClose,
+  Menu, X, Sparkles, Check, LogOut
 } from "lucide-react";
+import Dashboard from "../features/dashboard/Dashboard";
+import ManagementPages from "../features/management/ManagementPages";
 import "./app.css";
 
 const navigation = [
-  { label: "Overview", icon: LayoutDashboard },
-  { label: "Jobs", icon: BriefcaseBusiness },
-  { label: "Assessments", icon: ClipboardCheck },
-  { label: "Candidates", icon: Users },
-  { label: "Reports", icon: FileBarChart },
+  { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
+  { section: "RECRUITMENT", items: [
+    { label: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
+    { label: "Assessments", path: "/assessments", icon: ClipboardCheck },
+    { label: "Candidates", path: "/candidates", icon: Users, count: 8 },
+    { label: "Invitations", path: "/invitations", icon: Mail },
+  ]},
+  { section: "EVALUATION", items: [
+    { label: "Evaluation Center", path: "/evaluations", icon: ScanLine, count: 4 },
+    { label: "Performance Reports", path: "/reports", icon: FileBarChart },
+    { label: "Candidate Comparison", path: "/comparison", icon: GitCompareArrows },
+  ]},
+  { section: "INSIGHTS", items: [
+    { label: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
+    { label: "Skill Insights", path: "/skill-insights", icon: Lightbulb },
+  ]},
+  { section: "MANAGEMENT", items: [
+    { label: "Team Members", path: "/team", icon: UserRoundCog },
+    { label: "Activity Logs", path: "/activity", icon: History },
+  ]},
+  { section: "PREFERENCES", items: [{ label: "Settings", path: "/settings", icon: Settings }] },
 ];
 
-const stats = [
-  { label: "Active jobs", value: "12", change: "+2 this month", icon: BriefcaseBusiness },
-  { label: "Candidates", value: "248", change: "+18 this week", icon: Users },
-  { label: "Assessments", value: "36", change: "8 awaiting review", icon: ClipboardCheck },
-  { label: "Completed", value: "184", change: "74% completion rate", icon: CheckCircle2 },
-];
+const pageTitles = Object.fromEntries(navigation.flatMap(group => group.items.map(item => [item.path, item.label])));
 
-const candidates = [
-  { name: "Ayesha Khan", role: "Junior React Developer", score: 92, status: "Strong match", initials: "AK" },
-  { name: "Hamza Ahmed", role: "Frontend Developer", score: 84, status: "Good match", initials: "HA" },
-  { name: "Sara Ali", role: "Junior React Developer", score: 76, status: "Good match", initials: "SA" },
-  { name: "Usman Tariq", role: "JavaScript Developer", score: 61, status: "Needs review", initials: "UT" },
-];
-
-function Sidebar({ active, setActive, open, close }) {
+function Sidebar({ open, collapsed, closeMobile }) {
   return (
     <>
-      {open && <button className="mobile-overlay" onClick={close} aria-label="Close menu" />}
-      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
+      {open && <button className="mobile-overlay" onClick={closeMobile} aria-label="Close navigation" />}
+      <aside className={`sidebar ${open ? "sidebar-open" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
         <div className="brand">
-          <div className="brand-mark"><Sparkles size={21} /></div>
-          <div><strong>SkillProof<span> AI</span></strong><small>HIRING INTELLIGENCE</small></div>
-          <button className="icon-button mobile-close" onClick={close}><X size={19} /></button>
+          <div className="brand-mark"><Sparkles size={20} /></div>
+          <div className="brand-copy"><strong>SkillProof <span>AI</span></strong><small>HIRING INTELLIGENCE</small></div>
+          <button className="icon-button mobile-close" onClick={closeMobile}><X size={19} /></button>
         </div>
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-item ${active === label ? "active" : ""}`}
-              onClick={() => { setActive(label); close(); }}>
-              <Icon size={19} /><span>{label}</span>
-              {label === "Candidates" && <span className="nav-count">8</span>}
-            </button>
+        <nav className="nav-scroll">
+          {navigation.map(group => (
+            <div className="nav-group" key={group.section}>
+              <div className="nav-section-title">{group.section}</div>
+              {group.items.map(({ label, path, icon: Icon, count }) => (
+                <NavLink to={path} end={path === "/"} key={path} onClick={closeMobile}
+                  className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} title={collapsed ? label : undefined}>
+                  <Icon size={18} /><span>{label}</span>{count && <b className="nav-count">{count}</b>}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="workspace-label">PREFERENCES</div>
-          <button className="nav-item"><Settings size={19} /><span>Settings</span></button>
-          <div className="profile">
-            <div className="avatar avatar-admin">JD</div>
-            <div className="profile-info"><strong>John Doe</strong><small>Recruiter</small></div>
-            <span className="profile-menu">•••</span>
-          </div>
+        <div className="sidebar-profile">
+          <div className="company-avatar">TN</div>
+          <div className="profile-copy"><strong>TechNova Solutions</strong><span>John Doe · HR Manager</span></div>
+          <ChevronDown size={15} />
         </div>
       </aside>
     </>
   );
 }
 
-function Overview() {
+function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const location = useLocation();
+  const title = pageTitles[location.pathname] || "Dashboard";
+
+  useEffect(() => {
+    const handler = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLower && event.key.toLower() === "k") {
+        event.preventDefault(); setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  const action = message => { toast(message); setProfileOpen(false); setNotificationsOpen(false); };
+
   return (
     <>
-      <section className="welcome-row">
-        <div><p className="eyebrow">YOUR HIRING WORKSPACE</p><h1>Good morning, John <span>👋</span></h1>
-          <p className="muted">Here's what's happening with your hiring pipeline.</p></div>
-        <button className="primary-button"><Plus size={18} /> Create new job</button>
-      </section>
-
-      <section className="stats-grid">
-        {stats.map(({ label, value, change, icon: Icon }) => (
-          <article className="stat-card" key={label}>
-            <div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={18} /></span></div>
-            <strong className="stat-value">{value}</strong><span className="stat-change">{change}</span>
-          </article>
-        ))}
-      </section>
-
-      <section className="content-grid">
-        <article className="panel candidates-panel">
-          <div className="panel-heading"><div><h2>Recent candidates</h2><p>Latest candidate assessment results</p></div>
-            <button className="text-button">View all <ArrowUpRight size={15} /></button></div>
-          <div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Position</th><th>Score</th><th>Status</th></tr></thead>
-            <tbody>{candidates.map((candidate) => <tr key={candidate.name}>
-              <td><div className="candidate-cell"><div className="avatar">{candidate.initials}</div><strong>{candidate.name}</strong></div></td>
-              <td>{candidate.role}</td><td><strong className="score">{candidate.score}%</strong></td>
-              <td><span className={`status ${candidate.score >= 85 ? "status-strong" : candidate.score >= 70 ? "status-good" : "status-review"}`}>{candidate.status}</span></td>
-            </tr>)}</tbody></table></div>
-        </article>
-
-        <article className="panel activity-panel">
-          <div className="panel-heading"><div><h2>Hiring activity</h2><p>Your latest updates</p></div></div>
-          <div className="activity-list">
-            <div className="activity-item"><span className="activity-icon purple"><Users size={17} /></span><div><strong>New candidate applied</strong><p>Ayesha Khan applied for React Developer</p><small><Clock3 size={12} /> 12 minutes ago</small></div></div>
-            <div className="activity-item"><span className="activity-icon green"><CheckCircle2 size={17} /></span><div><strong>Assessment completed</strong><p>Hamza Ahmed submitted an assessment</p><small><Clock3 size={12} /> 1 hour ago</small></div></div>
-            <div className="activity-item"><span className="activity-icon orange"><CircleAlert size={17} /></span><div><strong>Review pending</strong><p>4 candidate reports need your attention</p><small><Clock3 size={12} /> 3 hours ago</small></div></div>
+      <header className="topbar">
+        <div className="topbar-left">
+          <button className="icon-button desktop-collapse" onClick={() => setCollapsed(!collapsed)} title="Collapse sidebar">
+            {collapsed ? <Menu size={20} /> : <PanelLeftClose size={20} />}
+          </button>
+          <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)}><Menu size={21} /></button>
+          <div className="breadcrumb"><span>Workspace</span><b>/</b>{title}</div>
+        </div>
+        <button className="global-search" onClick={() => setSearchOpen(true)}>
+          <Search size={16} /><span>Search jobs, candidates, reports...</span><kbd>Ctrl K</kbd>
+        </button>
+        <div className="topbar-actions">
+          <button className="icon-button" title="Help" onClick={() => action("Opening the help center")}><HelpCircle size={19} /></button>
+          <div className="popover-anchor">
+            <button className={`icon-button notification-button ${notificationsOpen ? "pressed" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }}>
+              <Bell size={19} /><i />
+            </button>
+            {notificationsOpen && (
+              <div className="popover notifications">
+                <div className="popover-heading"><strong>Notifications</strong><button onClick={() => action("All notifications marked as read")}>Mark all read</button></div>
+                {[
+                  ["New candidate application", "Ayesha Khan applied for Junior React Developer", "12 min"],
+                  ["Assessment completed", "Hamza Ahmed submitted Frontend Practical", "1 hr"],
+                  ["Evaluation pending", "4 candidate reports need your review", "3 hr"],
+                  ["Team invitation accepted", "Mariam Noor joined the workspace", "Yesterday"],
+                ].map((n, i) => <button className={`notice ${i < 3 ? "unread" : ""}`} key={n[0]} onClick={() => action(n[0])}><span className="notice-dot" /><div><strong>{n[0]}</strong><p>{n[1]}</p><small>{n[2]} ago</small></div></button>)}
+              </div>
+            )}
           </div>
-        </article>
-      </section>
-      <div className="demo-note"><Sparkles size={16} /> Demo dashboard — sample data is displayed until the backend and database are connected.</div>
+          <div className="popover-anchor">
+            <button className="top-profile" onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false); }}>
+              <span className="avatar avatar-admin">JD</span><ChevronDown size={14} />
+            </button>
+            {profileOpen && <div className="popover profile-menu">
+              <div className="profile-menu-head"><span className="avatar avatar-admin">JD</span><div><strong>John Doe</strong><small>john@technova.com</small></div></div>
+              {[["My Profile", Users], ["Account Settings", Settings], ["Workspace Settings", BriefcaseBusiness], ["Help Center", HelpCircle]].map(([label, Icon]) =>
+                <button key={label} onClick={() => action(`${label} opened`)}><Icon size={16} />{label}</button>)}
+              <button className="sign-out" onClick={() => action("Sign out is disabled in the demo")}><LogOut size={16} />Sign Out</button>
+            </div>}
+          </div>
+        </div>
+      </header>
+      {searchOpen && <SearchModal close={() => setSearchOpen(false)} />}
     </>
   );
 }
 
-export default function App() {
-  const [active, setActive] = useState("Overview");
-  const [menuOpen, setMenuOpen] = useState(false);
-
+function SearchModal({ close }) {
+  const [query, setQuery] = useState("");
+  const results = [
+    ["Junior React Developer", "Job", "/jobs"], ["Ayesha Khan", "Candidate", "/candidates"],
+    ["React Fundamentals", "Assessment", "/assessments"], ["Candidate Performance Report", "Report", "/reports"],
+  ].filter(item => item[0].toLowerCase().includes(query.toLowerCase()));
   return (
-    <div className="app-shell">
-      <Sidebar active={active} setActive={setActive} open={menuOpen}
-        close={() => setMenuOpen(false)} />
-      <main className="main-area">
-        <header className="topbar">
-          <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
-          <div className="breadcrumb">Workspace <span>/</span> {active}</div>
-          <div className="topbar-actions">
-            <button className="icon-button search-button"><Search size={19} /></button>
-            <button className="icon-button notification-button"><Bell size={19} /><i /></button>
-            <div className="avatar avatar-admin top-avatar">JD</div>
-          </div>
-        </header>
-        <div className="page-content">
-          {active === "Overview" ? <Overview /> : (
-            <section className="placeholder-page">
-              <div className="placeholder-icon"><Sparkles size={24} /></div>
-              <p className="eyebrow">SKILLPROOF AI</p><h1>{active}</h1>
-              <p className="muted">This module is part of the project structure and is ready for implementation.</p>
-              <button className="primary-button" onClick={() => setActive("Overview")}>Back to overview</button>
-            </section>
-          )}
-        </div>
-      </main>
+    <div className="modal-backdrop" onMouseDown={close}>
+      <div className="command-modal" onMouseDown={event => event.stopPropagation()}>
+        <div className="command-input"><Search size={18} /><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search anything..." /><button onClick={close}>ESC</button></div>
+        <div className="command-label">QUICK RESULTS</div>
+        {results.map(([name, type, path]) => <NavLink to={path} key={name} onClick={close} className="command-result"><span className="command-icon"><Search size={15} /></span><div><strong>{name}</strong><small>{type}</small></div><span>↵</span></NavLink>)}
+      </div>
     </div>
+  );
+}
+
+function Toast({ message }) {
+  if (!message) return null;
+  return <div className="toast"><Check size={16} /><span>{message}</span></div>;
+}
+
+export default function App() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const toast = message => { setToastMessage(message); window.clearTimeout(window.skillproofToast); window.skillproofToast = window.setTimeout(() => setToastMessage(""), 2600); };
+  return (
+    <BrowserRouter>
+      <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
+        <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} />
+        <main className="main-area">
+          <Topbar setMobileOpen={setMobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} toast={toast} />
+          <div className="page-content">
+            <Routes>
+              <Route path="/" element={<Dashboard toast={toast} />} />
+              <Route path="*" element={<ManagementPages toast={toast} />} />
+            </Routes>
+          </div>
+        </main>
+        <Toast message={toastMessage} />
+      </div>
+    </BrowserRouter>
   );
 }
