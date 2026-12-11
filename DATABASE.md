@@ -1,6 +1,6 @@
 # SkillProof AI — Database design
 
-PostgreSQL 15+ on Supabase. 32 tables, 5 migrations in `supabase/migrations/`, run in order:
+PostgreSQL 15+ on Supabase. 32 tables, 7 migrations in `supabase/migrations/`, run in order:
 
 | File | Contents |
 |---|---|
@@ -8,6 +8,8 @@ PostgreSQL 15+ on Supabase. 32 tables, 5 migrations in `supabase/migrations/`, r
 | `002_logic.sql` | triggers, RPC functions, reporting views |
 | `003_rls.sql` | Row Level Security policies and grants |
 | `004_seed_skills.sql` | 35 global skills for junior developer hiring |
+| `006_evaluation_and_feedback_rpcs.sql` | `record_evaluation()` (atomic evaluation write, service role only), `my_released_feedback()`, `expire_overdue_invitations()` |
+| `007_application_decisions.sql` | `set_application_stage()` so reviewers can record decisions without write access to the whole application |
 | `005_dashboard_support.sql` | adds `evaluation_id` and `years_experience` to `v_application_overview` for the dashboard |
 
 **Run:** Supabase CLI (`supabase db push`) or paste each file into the SQL Editor in order.
