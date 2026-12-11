@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight, Check, CalendarClock, ClipboardCheck, Download, Eye, FileText, Mail,
   MessageCircle, Plus, Sparkles, MoreHorizontal, Activity
@@ -36,7 +36,9 @@ function Onboarding() {
 
 export default function Dashboard({ toast }) {
   const { mode, loading, error, data } = useDashboard();
-  const { org } = useAuth();
+  const { org, role } = useAuth();
+  const navigate = useNavigate();
+  const canCreateJob = ["owner", "admin", "recruiter"].includes(role);
   const [tab, setTab] = useState("candidates");
 
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
@@ -45,7 +47,7 @@ export default function Dashboard({ toast }) {
       <div><small>{org ? `${org.name} · ${today}` : today}</small><h1>Hiring overview</h1></div>
       <div className="header-actions">
         <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16} />Export</button>
-        <button className="primary-button" onClick={() => toast("Create Job form opened")}><Plus size={17} />Create job</button>
+        {canCreateJob && <button className="primary-button" onClick={() => navigate("/jobs/new")}><Plus size={17} />Create job</button>}
       </div>
     </header>
   );
@@ -62,6 +64,7 @@ export default function Dashboard({ toast }) {
       {mode === "demo" && <div className="d-banner"><Sparkles size={15} />Demo data. <Link to="/login">Sign in</Link> to see your live numbers.</div>}
       {error && <div className="d-banner error">Couldn’t load your data: {error}</div>}
       {head}
+      <p className="ai-decision-note">AI scores and summaries are decision support only. A human makes every hiring decision.</p>
 
       <section className="d-grid">
         {hero ? (
@@ -125,7 +128,8 @@ export default function Dashboard({ toast }) {
               <button className={tab === "candidates" ? "on" : ""} onClick={() => setTab("candidates")}>Candidates<sup>{candidates.length}</sup></button>
               <button className={tab === "jobs" ? "on" : ""} onClick={() => setTab("jobs")}>Jobs<sup>{jobs.length}</sup></button>
             </div>
-            <button className="text-button" onClick={() => toast("Showing everything")}>View all <ArrowUpRight size={15} /></button>
+            {tab === "jobs" ? <Link className="text-button" to="/jobs">View all <ArrowUpRight size={15} /></Link>
+              : <button className="text-button" onClick={() => toast("Showing everything")}>View all <ArrowUpRight size={15} /></button>}
           </div>
           <div className="table-wrap">
             {tab === "candidates" ? (
@@ -142,7 +146,7 @@ export default function Dashboard({ toast }) {
             ) : (
               <table><thead><tr><th>Role</th><th>Department</th><th>Applicants</th><th>Assessment</th><th>Status</th></tr></thead><tbody>
                 {jobs.map(j => <tr key={j.id}>
-                  <td><strong className="table-title">{j.title}</strong></td><td>{j.department}</td><td>{j.applicants}</td><td>{j.assessment}</td>
+                  <td><Link className="table-title" to={`/jobs/${j.id}`}>{j.title}</Link></td><td>{j.department}</td><td>{j.applicants}</td><td>{j.assessment}</td>
                   <td><span className={`status status-${j.pill}`}>{j.status}</span></td>
                 </tr>)}
                 {!jobs.length && <tr><td colSpan={5} className="d-empty">No jobs yet. Create your first job to begin.</td></tr>}

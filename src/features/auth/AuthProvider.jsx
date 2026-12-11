@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { AuthContext } from "./authContext";
+import { updateProfile as saveProfile, updateLastSeen } from "./authApi";
 
 const EMPTY = { userId: null, profile: null, org: null, role: null };
 
@@ -11,13 +12,18 @@ function slugify(name) {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(supabase ? undefined : null); // undefined = still checking
+  const [authEvent, setAuthEvent] = useState(null);
   const [account, setAccount] = useState(EMPTY);
   const [reload, setReload] = useState(0);
+  const lastSeenUser = useRef(null);
 
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next);
+      setAuthEvent(event);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -29,7 +35,7 @@ export function AuthProvider({ children }) {
     let stale = false;
     (async () => {
       const [profile, membership] = await Promise.all([
-        supabase.from("profiles").select("full_name, email, account_type").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("full_name, email, account_type, phone, timezone").eq("id", userId).maybeSingle(),
         supabase.from("organization_members").select("role, organizations(id, name, slug)")
           .eq("profile_id", userId).order("joined_at").limit(1),
       ]);
@@ -40,6 +46,16 @@ export function AuthProvider({ children }) {
     return () => { stale = true; };
   }, [userId, reload]);
 
+  useEffect(() => {
+    if (!userId) {
+      lastSeenUser.current = null;
+      return;
+    }
+    if (lastSeenUser.current === userId) return;
+    lastSeenUser.current = userId;
+    updateLastSeen(supabase, userId).catch(error => console.error("Could not update last_seen_at:", error));
+  }, [userId]);
+
   const current = account.userId === userId ? account : EMPTY;
   const loading = Boolean(supabase) && (session === undefined || (userId !== null && account.userId !== userId));
 
@@ -49,15 +65,40 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Returns true when the user must confirm their email before signing in.
-  const signUp = useCallback(async ({ email, password, fullName }) => {
+  const signUp = useCallback(async ({ email, password, fullName, accountType }) => {
+    if (!["company_user", "candidate"].includes(accountType)) {
+      throw new Error("Choose whether you are hiring or applying for a job.");
+    }
     const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { account_type: "company_user", full_name: fullName } },
+      email, password, options: { data: { account_type: accountType, full_name: fullName } },
     });
     if (error) throw error;
     return !data.session;
   }, []);
 
-  const signOut = useCallback(() => supabase.auth.signOut(), []);
+  const signOut = useCallback(async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  }, []);
+
+  const requestPasswordReset = useCallback(async email => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  }, []);
+
+  const updatePassword = useCallback(async password => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+  }, []);
+
+  const refreshProfile = useCallback(() => setReload(value => value + 1), []);
+
+  const updateOwnProfile = useCallback(async changes => {
+    await saveProfile(supabase, userId, changes);
+    refreshProfile();
+  }, [userId, refreshProfile]);
 
   const createOrganization = useCallback(async name => {
     const base = slugify(name);
@@ -71,9 +112,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(() => ({
-    configured: Boolean(supabase), session, loading, profile: current.profile, org: current.org, role: current.role,
-    signIn, signUp, signOut, createOrganization,
-  }), [session, loading, current.profile, current.org, current.role, signIn, signUp, signOut, createOrganization]);
+    configured: Boolean(supabase), session, authEvent, loading, profile: current.profile, org: current.org, role: current.role,
+    signIn, signUp, signOut, createOrganization, requestPasswordReset, updatePassword, refreshProfile, updateOwnProfile,
+  }), [session, authEvent, loading, current.profile, current.org, current.role, signIn, signUp, signOut, createOrganization,
+    requestPasswordReset, updatePassword, refreshProfile, updateOwnProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

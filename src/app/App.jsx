@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, NavLink, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users, Mail, ScanLine,
   FileBarChart, GitCompareArrows, ChartNoAxesCombined, Lightbulb, UserRoundCog,
@@ -8,11 +8,19 @@ import {
 } from "lucide-react";
 import Dashboard from "../features/dashboard/Dashboard";
 import Login from "../features/auth/Login";
+import ForgotPassword from "../features/auth/ForgotPassword";
+import ResetPassword from "../features/auth/ResetPassword";
+import RequireAuth, { FullPageSpinner } from "../features/auth/RequireAuth";
+import ConsentGate from "../features/auth/ConsentGate";
+import { CandidateHome, InvitationPage, LegalPageNotFound, PrivacyPage, TermsPage } from "../features/auth/PublicPages";
 import { AuthProvider } from "../features/auth/AuthProvider";
 import { useAuth } from "../features/auth/authContext";
 import { DashboardProvider } from "../features/dashboard/DashboardData";
 import { useDashboard } from "../features/dashboard/dashboardContext";
 import ManagementPages from "../features/management/ManagementPages";
+import JobsPage from "../features/jobs/JobsPage";
+import JobFormPage from "../features/jobs/JobFormPage";
+import JobDetailPage from "../features/jobs/JobDetailPage";
 import "./app.css";
 import "./theme.css";
 
@@ -43,6 +51,7 @@ const navigation = [
 const pageTitles = Object.fromEntries(navigation.flatMap(group => group.items.map(item => [item.path, item.label])));
 
 const ROLE_LABEL = { owner: "Owner", admin: "Admin", recruiter: "Recruiter", hiring_manager: "Hiring Manager", technical_reviewer: "Technical Reviewer" };
+const JOB_WRITER_ROLES = ["owner", "admin", "recruiter"];
 const initialsOf = name => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
 
 function useIdentity() {
@@ -153,7 +162,11 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
               <div className="profile-menu-head"><span className="avatar avatar-admin">{initialsOf(personName)}</span><div><strong>{personName}</strong><small>{personEmail}</small></div></div>
               {[["My Profile", Users], ["Account Settings", Settings], ["Workspace Settings", BriefcaseBusiness], ["Help Center", HelpCircle]].map(([label, Icon]) =>
                 <button key={label} onClick={() => action(`${label} opened`)}><Icon size={16} />{label}</button>)}
-              <button className="sign-out" onClick={() => session ? (signOut(), action("Signed out")) : navigate("/login")}><LogOut size={16} />{session ? "Sign Out" : "Sign In"}</button>
+              <button className="sign-out" onClick={async () => {
+                if (!session) { navigate("/login"); return; }
+                try { await signOut(); action("Signed out"); }
+                catch { action("Could not sign out. Please try again."); }
+              }}><LogOut size={16}/>{session ? "Sign Out" : "Sign In"}</button>
             </div>}
           </div>
         </div>
@@ -190,7 +203,7 @@ function Shell() {
   const [collapsed, setCollapsed] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const toast = message => { setToastMessage(message); window.clearTimeout(window.skillproofToast); window.skillproofToast = window.setTimeout(() => setToastMessage(""), 2600); };
-  return (
+  return <ConsentGate>
     <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
       <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} toast={toast} />
       <main className="main-area">
@@ -198,13 +211,30 @@ function Shell() {
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard toast={toast} />} />
+            <Route path="/jobs" element={<JobsPage toast={toast} />} />
+            <Route path="/jobs/new" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
+            <Route path="/jobs/:jobId/edit" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
+            <Route path="/jobs/:jobId" element={<JobDetailPage toast={toast} />} />
             <Route path="*" element={<ManagementPages toast={toast} />} />
           </Routes>
         </div>
       </main>
       <Toast message={toastMessage} />
     </div>
-  );
+  </ConsentGate>;
+}
+
+function HomeRoute() {
+  const { loading, session, profile } = useAuth();
+  if (loading) return <FullPageSpinner />;
+  if (session && profile?.account_type === "candidate") return <Navigate to="/candidate" replace />;
+  return <Shell />;
+}
+
+function CompanyRouter() {
+  const location = useLocation();
+  if (location.pathname === "/") return <HomeRoute />;
+  return <RequireAuth accountType="company_user"><Shell /></RequireAuth>;
 }
 
 export default function App() {
@@ -214,7 +244,15 @@ export default function App() {
         <DashboardProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
-            <Route path="*" element={<Shell />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/invite/:token" element={<InvitationPage />} />
+            <Route path="/join/:token" element={<InvitationPage joining />} />
+            <Route path="/legal/terms" element={<TermsPage />} />
+            <Route path="/legal/privacy" element={<PrivacyPage />} />
+            <Route path="/legal/*" element={<LegalPageNotFound />} />
+            <Route path="/candidate" element={<RequireAuth accountType="candidate"><ConsentGate><CandidateHome /></ConsentGate></RequireAuth>} />
+            <Route path="/*" element={<CompanyRouter />} />
           </Routes>
         </DashboardProvider>
       </AuthProvider>

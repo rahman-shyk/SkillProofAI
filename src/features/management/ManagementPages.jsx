@@ -6,10 +6,10 @@ import {
   SlidersHorizontal, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { candidates, jobs, assessments, invitations } from "../../data/mockData";
+import { candidates, assessments, invitations } from "../../data/mockData";
+import { useAuth } from "../auth/authContext";
 
 const titles = {
-  "/jobs": ["Job Positions", "Manage your open positions and track candidate applications.", "Create Job"],
   "/assessments": ["Assessments", "Create and manage practical skill assessments.", "Create Assessment"],
   "/candidates": ["Candidates", "Discover, organize, and evaluate your candidate pool.", "Add Candidate"],
   "/invitations": ["Candidate Invitations", "Manage assessment invitations and monitor candidate responses.", "Send Invitation"],
@@ -22,21 +22,18 @@ const titles = {
   "/activity": ["Activity Logs", "Track important actions and changes within your workspace.", "Export Logs"],
   "/settings": ["Settings", "Configure your workspace, profile, and account preferences.", "Save Changes"],
 };
+const AI_SCORE_PAGES = ["/candidates", "/evaluations", "/reports", "/comparison", "/skill-insights"];
 
 function Header({ page, toast }) {
   const [title, subtitle, action] = titles[page] || ["Dashboard", "Explore your workspace.", "Create"];
-  return <section className="page-header"><div><p className="eyebrow">TECHNOVA SOLUTIONS</p><h1>{title}</h1><p>{subtitle}</p></div><div className="header-actions">
+  return <section className={`page-header ${AI_SCORE_PAGES.includes(page) ? "has-ai-note" : ""}`}><div><p className="eyebrow">TECHNOVA SOLUTIONS</p><h1>{title}</h1><p>{subtitle}</p></div><div className="header-actions">
     {["/reports","/analytics","/skill-insights","/activity"].includes(page) && <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16}/>Export</button>}
     <button className="primary-button" onClick={() => toast(`${action} opened`)}>{["/team","/invitations","/candidates","/jobs","/assessments"].includes(page) ? <Plus size={17}/> : <Sparkles size={17}/>} {action}</button>
-  </div></section>;
+  </div>{AI_SCORE_PAGES.includes(page) && <p className="ai-decision-note">AI scores and summaries are decision support only. A human makes every hiring decision.</p>}</section>;
 }
 
 function SearchFilter({ placeholder = "Search...", toast }) {
   return <div className="toolbar"><label className="search-input"><Search size={16}/><input placeholder={placeholder}/></label><button className="filter-button" onClick={() => toast("Filters opened")}><SlidersHorizontal size={16}/>Filters</button></div>;
-}
-
-function Jobs({ toast }) {
-  return <><SearchFilter placeholder="Search jobs..." toast={toast}/><article className="panel"><div className="table-wrap"><table><thead><tr><th>Job title</th><th>Department</th><th>Employment</th><th>Required skills</th><th>Applicants</th><th>Assessment</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>{jobs.map(job => <tr key={job.title}><td><strong className="table-title">{job.title}</strong></td><td>{job.department}</td><td>{job.type}</td><td><div className="skill-list">{job.skills.map(s => <span key={s}>{s}</span>)}</div></td><td><strong>{job.applicants}</strong></td><td>{job.assessment}</td><td><span className={`status status-${job.status.toLowerCase()}`}>{job.status}</span></td><td>{job.date}</td><td><button className="table-menu" onClick={() => toast(`Actions opened for ${job.title}`)}><MoreHorizontal size={16}/></button></td></tr>)}</tbody></table></div></article></>;
 }
 
 function Assessments({ toast }) {
@@ -95,17 +92,48 @@ function Activity({ toast }) {
 
 function Settings({ toast }) {
   const [tab,setTab]=useState("General");
-  return <><div className="settings-layout"><aside className="settings-nav">{["General","Profile","Workspace","Notifications","Security","AI Preferences","Billing"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</aside><article className="panel settings-panel"><h2>{tab}</h2><p>Manage your {tab.toLowerCase()} preferences.</p><div className="form-grid"><label>Display name<input defaultValue="John Doe"/></label><label>Email address<input defaultValue="john@technova.com"/></label><label>Time zone<select defaultValue="GMT-8"><option>GMT-8 · Pacific Time</option><option>GMT · London</option><option>GMT+5 · Pakistan</option></select></label><label>Language<select defaultValue="English"><option>English</option><option>Urdu</option></select></label></div><button className="primary-button" onClick={()=>toast(`${tab} settings saved`)}>Save changes</button></article></div></>;
+  const { profile, updateOwnProfile } = useAuth();
+  const [values,setValues]=useState(() => ({ full_name:profile?.full_name??"", phone:profile?.phone??"", timezone:profile?.timezone??"" }));
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await updateOwnProfile(values);
+      toast("Profile saved");
+    } catch (reason) {
+      setError(reason.message || "Could not save your profile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <><div className="settings-layout"><aside className="settings-nav">{["General","Profile","Workspace","Notifications","Security","AI Preferences","Billing"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</aside><article className="panel settings-panel">
+    {tab==="Profile" ? <form onSubmit={save}>
+      <h2>Profile</h2><p>Update the personal details on your account.</p>
+      <div className="form-grid">
+        <label>Full name<input required value={values.full_name} onChange={event=>setValues(current=>({...current,full_name:event.target.value}))} autoComplete="name"/></label>
+        <label>Phone<input type="tel" value={values.phone} onChange={event=>setValues(current=>({...current,phone:event.target.value}))} autoComplete="tel"/></label>
+        <label>Time zone<input value={values.timezone} onChange={event=>setValues(current=>({...current,timezone:event.target.value}))} placeholder="e.g. Asia/Karachi"/></label>
+      </div>
+      {error && <div className="auth-note" role="alert">{error}</div>}
+      <button className="primary-button" disabled={busy}>{busy?"Saving…":"Save changes"}</button>
+    </form> : <>
+      <h2>{tab}</h2><p>Manage your {tab.toLowerCase()} preferences.</p><div className="form-grid"><label>Display name<input defaultValue={profile?.full_name??""}/></label><label>Email address<input readOnly value={profile?.email??""}/></label><label>Time zone<input defaultValue={profile?.timezone??"UTC"}/></label><label>Language<select defaultValue="English"><option>English</option><option>Urdu</option></select></label></div><button className="primary-button" onClick={()=>toast(`${tab} settings saved`)}>Save changes</button>
+    </>}
+  </article></div></>;
 }
 
 export default function ManagementPages({ toast }) {
   const { pathname }=useLocation();
-  const jobsPage=["/jobs","/assessments","/candidates","/invitations"].includes(pathname);
+  const collectionPage=["/assessments","/candidates","/invitations"].includes(pathname);
   return <><Header page={pathname} toast={toast}/>
-    {pathname === "/jobs" && <Jobs toast={toast}/>}
     {pathname === "/assessments" && <Assessments toast={toast}/>}
     {pathname === "/candidates" && <Candidates toast={toast}/>}
     {pathname === "/invitations" && <Invitations toast={toast}/>}
-    {!jobsPage && <EvaluationPages toast={toast} page={pathname}/>}
+    {!collectionPage && <EvaluationPages toast={toast} page={pathname}/>}
   </>;
 }
