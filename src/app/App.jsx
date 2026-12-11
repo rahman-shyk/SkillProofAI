@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users, Mail, ScanLine,
   FileBarChart, GitCompareArrows, ChartNoAxesCombined, Lightbulb, UserRoundCog,
@@ -7,6 +7,11 @@ import {
   Menu, X, Sparkles, Check, LogOut
 } from "lucide-react";
 import Dashboard from "../features/dashboard/Dashboard";
+import Login from "../features/auth/Login";
+import { AuthProvider } from "../features/auth/AuthProvider";
+import { useAuth } from "../features/auth/authContext";
+import { DashboardProvider } from "../features/dashboard/DashboardData";
+import { useDashboard } from "../features/dashboard/dashboardContext";
 import ManagementPages from "../features/management/ManagementPages";
 import "./app.css";
 import "./theme.css";
@@ -37,7 +42,23 @@ const navigation = [
 
 const pageTitles = Object.fromEntries(navigation.flatMap(group => group.items.map(item => [item.path, item.label])));
 
-function Sidebar({ open, collapsed, closeMobile }) {
+const ROLE_LABEL = { owner: "Owner", admin: "Admin", recruiter: "Recruiter", hiring_manager: "Hiring Manager", technical_reviewer: "Technical Reviewer" };
+const initialsOf = name => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
+
+function useIdentity() {
+  const { session, profile, org, role } = useAuth();
+  return {
+    session,
+    orgName: org?.name ?? "TechNova Solutions",
+    personName: profile?.full_name ?? (session ? "Account" : "John Doe"),
+    personEmail: profile?.email ?? session?.user?.email ?? "john@technova.com",
+    roleLabel: ROLE_LABEL[role] ?? "HR Manager",
+  };
+}
+
+function Sidebar({ open, collapsed, closeMobile, toast }) {
+  const { orgName, personName, roleLabel } = useIdentity();
+  const awaiting = useDashboard().data?.kpis.awaiting ?? 0;
   return (
     <>
       {open && <button className="mobile-overlay" onClick={closeMobile} aria-label="Close navigation" />}
@@ -60,10 +81,10 @@ function Sidebar({ open, collapsed, closeMobile }) {
             </div>
           ))}
         </nav>
-        <div className="assist"><b><Sparkles size={14} />AI assist</b>4 reports are ready for your review.<br /><button onClick={() => toast("Opening Evaluation Center")}>Review now</button></div>
+        <div className="assist"><b><Sparkles size={14} />AI assist</b>{awaiting > 0 ? `${awaiting} report${awaiting === 1 ? " is" : "s are"} ready for your review.` : "You’re all caught up."}{awaiting > 0 && <><br /><button onClick={() => toast("Opening Evaluation Center")}>Review now</button></>}</div>
         <div className="sidebar-profile">
-          <div className="company-avatar">TN</div>
-          <div className="profile-copy"><strong>TechNova Solutions</strong><span>John Doe · HR Manager</span></div>
+          <div className="company-avatar">{initialsOf(orgName)}</div>
+          <div className="profile-copy"><strong>{orgName}</strong><span>{personName} · {roleLabel}</span></div>
           <ChevronDown size={15} />
         </div>
       </aside>
@@ -72,6 +93,9 @@ function Sidebar({ open, collapsed, closeMobile }) {
 }
 
 function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
+  const { session, personName, personEmail } = useIdentity();
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -123,13 +147,13 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
           </div>
           <div className="popover-anchor">
             <button className="top-profile" onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false); }}>
-              <span className="avatar avatar-admin">JD</span><ChevronDown size={14} />
+              <span className="avatar avatar-admin">{initialsOf(personName)}</span><ChevronDown size={14} />
             </button>
             {profileOpen && <div className="popover profile-menu">
-              <div className="profile-menu-head"><span className="avatar avatar-admin">JD</span><div><strong>John Doe</strong><small>john@technova.com</small></div></div>
+              <div className="profile-menu-head"><span className="avatar avatar-admin">{initialsOf(personName)}</span><div><strong>{personName}</strong><small>{personEmail}</small></div></div>
               {[["My Profile", Users], ["Account Settings", Settings], ["Workspace Settings", BriefcaseBusiness], ["Help Center", HelpCircle]].map(([label, Icon]) =>
                 <button key={label} onClick={() => action(`${label} opened`)}><Icon size={16} />{label}</button>)}
-              <button className="sign-out" onClick={() => action("Sign out is disabled in the demo")}><LogOut size={16} />Sign Out</button>
+              <button className="sign-out" onClick={() => session ? (signOut(), action("Signed out")) : navigate("/login")}><LogOut size={16} />{session ? "Sign Out" : "Sign In"}</button>
             </div>}
           </div>
         </div>
@@ -161,26 +185,39 @@ function Toast({ message }) {
   return <div className="toast"><Check size={16} /><span>{message}</span></div>;
 }
 
-export default function App() {
+function Shell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const toast = message => { setToastMessage(message); window.clearTimeout(window.skillproofToast); window.skillproofToast = window.setTimeout(() => setToastMessage(""), 2600); };
   return (
+    <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
+      <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} toast={toast} />
+      <main className="main-area">
+        <Topbar setMobileOpen={setMobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} toast={toast} />
+        <div className="page-content">
+          <Routes>
+            <Route path="/" element={<Dashboard toast={toast} />} />
+            <Route path="*" element={<ManagementPages toast={toast} />} />
+          </Routes>
+        </div>
+      </main>
+      <Toast message={toastMessage} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
-        <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} />
-        <main className="main-area">
-          <Topbar setMobileOpen={setMobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} toast={toast} />
-          <div className="page-content">
-            <Routes>
-              <Route path="/" element={<Dashboard toast={toast} />} />
-              <Route path="*" element={<ManagementPages toast={toast} />} />
-            </Routes>
-          </div>
-        </main>
-        <Toast message={toastMessage} />
-      </div>
+      <AuthProvider>
+        <DashboardProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<Shell />} />
+          </Routes>
+        </DashboardProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
