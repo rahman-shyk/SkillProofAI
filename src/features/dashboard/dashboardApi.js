@@ -34,7 +34,7 @@ function reachedPerStage(funnelRows) {
 }
 
 const toCandidateRow = row => ({
-  id: row.application_id, name: row.full_name, initials: initialsOf(row.full_name), role: row.job_title,
+  id: row.application_id, applicationId: row.application_id, name: row.full_name, initials: initialsOf(row.full_name), role: row.job_title,
   score: row.score == null ? null : Math.round(Number(row.score)),
   status: STAGE_LABEL[row.stage], pill: STAGE_PILL[row.stage], date: shortDate(row.stage_changed_at),
 });
@@ -51,6 +51,7 @@ async function loadHero(supabase, row) {
     .sort((a, b) => b[1] - a[1]);
   return {
     hero: {
+      applicationId: row.application_id,
       name: row.full_name, initials: initialsOf(row.full_name), email: row.email, role: row.job_title,
       experience: row.years_experience != null ? `${Number(row.years_experience)} yrs` : "Experience n/a",
       date: shortDate(row.evaluated_at), score: Math.round(Number(row.score)),
@@ -85,6 +86,7 @@ export async function fetchDashboard(supabase, orgId) {
       awaiting: kpi.awaiting_review ?? 0,
       avg: kpi.avg_score == null ? null : Number(kpi.avg_score),
       openJobs: kpi.open_jobs ?? 0,
+      totalCandidates: kpi.total_candidates ?? 0,
       pending: kpi.pending_invitations ?? 0,
       nextDeadline: nextInvite[0] ? shortDate(nextInvite[0].expires_at) : null,
     },
@@ -104,16 +106,17 @@ export async function fetchDashboard(supabase, orgId) {
 export function demoDashboard() {
   const top = mockCandidates[0];
   return {
-    kpis: { awaiting: 8, avg: 78.5, openJobs: 12, pending: 3, nextDeadline: "16 Dec" },
+    kpis: { awaiting: 8, avg: 78.5, openJobs: 12, totalCandidates: 248, pending: 3, nextDeadline: "16 Dec" },
     stages: [["Applied", 248], ["Invited", 204], ["Started", 176], ["Completed", 148], ["Evaluated", 142], ["Shortlisted", 64], ["Hired", 9]],
     hero: {
+      applicationId: null,
       name: top.name, initials: top.initials, email: top.email, role: top.role, experience: top.experience,
       date: "10 Dec", score: top.score, status: "Awaiting your review", skills: top.skills,
     },
     skills: [["React", 94, 70], ["JavaScript", 90, 72], ["CSS", 78, 65], ["Git", 66, 60], ["Testing", 52, 68]],
     summary: "Strong component design and state handling. Testing sits below the benchmark, worth probing in interview.",
     candidates: mockCandidates.map((c, i) => ({
-      id: i, name: c.name, initials: c.initials, role: c.role, score: c.score, status: c.status,
+      id: i, applicationId: null, name: c.name, initials: c.initials, role: c.role, score: c.score, status: c.status,
       pill: c.status.toLowerCase().replace(" ", "-"), date: c.date.replace(/, \d{4}$/, ""),
     })),
     jobs: mockJobs.map((j, i) => ({

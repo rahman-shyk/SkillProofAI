@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Archive, Copy, Edit3, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Archive, ClipboardCheck, Copy, Edit3, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/authContext";
+import { EmptyState, PageHeader, RowMenu, SearchInput, StatusTabs } from "../../components/ui";
 import {
   ASSESSMENT_PAGE_SIZE, duplicateAssessment, listAssessmentJobs, listAssessments,
   setAssessmentStatus, softDeleteAssessment,
@@ -108,61 +109,69 @@ export default function AssessmentsPage({ toast }) {
   }
 
   const pages = Math.max(1, Math.ceil((current?.count ?? 0) / ASSESSMENT_PAGE_SIZE));
+  const statusTabs = [
+    { key: "", label: "All" },
+    ...STATUSES.map(value => ({ key: value, label: value[0].toUpperCase() + value.slice(1) })),
+  ].map(tab => ({
+    ...tab,
+    count: current?.counts?.[tab.key || "all"]
+      ?? (filters.status === tab.key && current ? current.count : "—"),
+  }));
 
-  return <div className="assessments-page">
-    <header className="d-head">
-      <div><small>RECRUITMENT / ASSESSMENTS</small><h1>Assessments</h1>
-        <p>Review practical assessments and prepare them for candidates.</p></div>
-      {canWrite && <button className="primary-button" onClick={() => navigate("/assessments/new")}><Plus size={17}/>New assessment</button>}
-    </header>
-    <div className="assessment-list-filters">
-      <label>Search assessments<input value={filters.search} onChange={event => updateFilter("search", event.target.value)} placeholder="Search by title…"/></label>
-      <label>Job<select value={filters.jobId} onChange={event => updateFilter("jobId", event.target.value)}>
+  return <div className="ui-page">
+    <PageHeader eyebrow="Recruitment" title="Assessments"
+      description="Review practical assessments and prepare them for candidates."
+      actions={canWrite && <button className="primary-button" onClick={() => navigate("/assessments/new")}><Plus size={17}/>New assessment</button>}/>
+    <StatusTabs tabs={statusTabs} value={filters.status} onChange={value => updateFilter("status", value)}/>
+    <div className="ui-toolbar">
+      <SearchInput value={filters.search} onChange={value => updateFilter("search", value)} placeholder="Search assessments…"/>
+      <label className="ui-filter-select">Job<select value={filters.jobId} onChange={event => updateFilter("jobId", event.target.value)}>
         <option value="">All jobs</option>{jobs.map(job => <option value={job.id} key={job.id}>{job.title}</option>)}
       </select></label>
-      <label>Status<select value={filters.status} onChange={event => updateFilter("status", event.target.value)}>
-        <option value="">All statuses</option>{STATUSES.map(status => <option value={status} key={status}>{status}</option>)}
-      </select></label>
+      <span className="ui-count">{current?.count ?? "—"} assessment{current?.count === 1 ? "" : "s"}</span>
     </div>
     {error && <div className="d-banner error" role="alert">{error}</div>}
-    {!current ? <div className="d-card is-loading jobs-form-loading" role="status">Loading assessments…</div>
+    {!current ? <div className="ui-card is-loading" role="status">Loading assessments…</div>
       : current.error ? <div className="d-banner error" role="alert">{current.error}</div>
-        : current.assessments.length === 0 ? <div className="d-card d-empty">
-          <strong>{filters.search || filters.jobId || filters.status ? "No assessments match these filters." : "No assessments yet."}</strong>
-          <p>{canWrite ? "Create an assessment for one of your jobs to get started." : "Assessments for your organization will appear here."}</p>
-          {canWrite && <button className="primary-button" onClick={() => navigate("/assessments/new")}><Plus size={16}/>Create your first assessment</button>}
-        </div> : <section className="d-card assessment-list-card">
-          <div className="table-wrap"><table>
-            <thead><tr><th>Assessment</th><th>Job</th><th>Status</th><th>Tasks</th><th>Duration</th><th>Invitations</th><th>Updated</th><th>Actions</th></tr></thead>
+        : current.assessments.length === 0 ? <section className="ui-card">
+          <EmptyState
+            icon={ClipboardCheck}
+            title={filters.search || filters.jobId || filters.status ? "No assessments match these filters" : "No assessments yet"}
+            description={canWrite ? "Create an assessment for one of your jobs to get started." : "Assessments for your organization will appear here."}
+            action={canWrite ? { label: "Create assessment", icon: Plus, onClick: () => navigate("/assessments/new") } : undefined}
+          />
+        </section> : <section className="ui-card">
+          <div className="ui-table-wrap"><table className="ui-table">
+            <thead><tr><th>Assessment &amp; job</th><th>Status</th><th>Tasks &amp; duration</th><th>Invitations</th><th>Updated</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{current.assessments.map(assessment => {
               const invitations = rowCount(assessment.invitations);
               return <tr key={assessment.id}>
-                <td><Link className="assessment-table-title" to={`/assessments/${assessment.id}`}>{assessment.title}</Link>
-                  {assessment.generated_by_ai && <small className="assessment-ai-tag">AI-generated</small>}</td>
-                <td>{assessment.job?.title ?? "—"}</td>
+                <td><div className="ui-cell"><Link className="ui-cell-title" to={`/assessments/${assessment.id}`}>{assessment.title}</Link>
+                  <small>{assessment.job?.title ?? "—"}</small>
+                  {assessment.generated_by_ai && <small className="ui-muted">AI-generated</small>}</div></td>
                 <td><span className={`status status-${STATUS_CLASS[assessment.status]}`}>{assessment.status}</span></td>
-                <td>{rowCount(assessment.assessment_tasks)}</td>
-                <td>{assessment.duration_minutes} min</td>
+                <td><div className="ui-cell"><strong>{rowCount(assessment.assessment_tasks)} tasks</strong><small>{assessment.duration_minutes} min</small></div></td>
                 <td>{invitations}</td>
                 <td>{dateLabel(assessment.updated_at)}</td>
-                <td><details className="assessment-row-actions"><summary aria-label={`Actions for ${assessment.title}`}>Actions</summary>
-                  <div>
-                    <Link to={`/assessments/${assessment.id}`}><Edit3 size={14}/>{canWrite ? "Edit" : "View"}</Link>
-                    {canWrite && <button disabled={busyId === assessment.id} onClick={() => doAction(assessment.id, "duplicate")}><Copy size={14}/>Duplicate</button>}
-                    {canWrite && (assessment.status === "archived"
-                      ? <button disabled={busyId === assessment.id} onClick={() => doAction(assessment.id, "restore")}><RotateCcw size={14}/>Restore</button>
-                      : <button disabled={busyId === assessment.id} onClick={() => doAction(assessment.id, "archive")}><Archive size={14}/>Archive</button>)}
-                    {canWrite && assessment.status === "draft" && invitations === 0 &&
-                      <button className="assessment-danger-action" disabled={busyId === assessment.id} onClick={() => doAction(assessment.id, "delete")}><Trash2 size={14}/>Delete</button>}
-                  </div>
-                </details></td>
+                <td className="ui-end"><RowMenu label={`Actions for ${assessment.title}`} items={[
+                  { label: canWrite ? "Edit" : "View", icon: Edit3, onClick: () => navigate(`/assessments/${assessment.id}`) },
+                  ...(canWrite ? [
+                    { label: "Duplicate", icon: Copy, disabled: busyId === assessment.id, onClick: () => doAction(assessment.id, "duplicate") },
+                    assessment.status === "archived"
+                      ? { label: "Restore", icon: RotateCcw, disabled: busyId === assessment.id, onClick: () => doAction(assessment.id, "restore") }
+                      : { label: "Archive", icon: Archive, disabled: busyId === assessment.id, onClick: () => doAction(assessment.id, "archive") },
+                    ...(assessment.status === "draft" && invitations === 0
+                      ? [{ label: "Delete", icon: Trash2, danger: true, disabled: busyId === assessment.id, onClick: () => doAction(assessment.id, "delete") }]
+                      : []),
+                  ] : []),
+                ]}/></td>
               </tr>;
             })}</tbody>
           </table></div>
-          <div className="assessment-pagination"><span>{current.count} assessment{current.count === 1 ? "" : "s"}</span>
-            <div><button disabled={filters.page <= 1} onClick={() => setFilters(value => ({ ...value, page: value.page - 1 }))}>Previous</button>
+          <div className="ui-pager"><span>{current.count} assessment{current.count === 1 ? "" : "s"}</span>
+            <div><button className="secondary-button" disabled={filters.page <= 1} onClick={() => setFilters(value => ({ ...value, page: value.page - 1 }))}>Previous</button>
               <span>Page {filters.page} of {pages}</span>
-              <button disabled={filters.page >= pages} onClick={() => setFilters(value => ({ ...value, page: value.page + 1 }))}>Next</button></div>
+              <button className="secondary-button" disabled={filters.page >= pages} onClick={() => setFilters(value => ({ ...value, page: value.page + 1 }))}>Next</button></div>
           </div>
         </section>}
   </div>;

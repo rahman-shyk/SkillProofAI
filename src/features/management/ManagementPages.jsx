@@ -1,27 +1,20 @@
 import { useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
-  Plus, Search, Download, Sparkles, Copy, RotateCcw, MoreHorizontal,
-  SlidersHorizontal, ChevronLeft, ChevronRight
+  Plus, Search, Download, Sparkles, MoreHorizontal, SlidersHorizontal
 } from "lucide-react";
 import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { candidates, invitations } from "../../data/mockData";
 import { useAuth } from "../auth/authContext";
 
 const titles = {
   "/assessments": ["Assessments", "Create and manage practical skill assessments.", "Create Assessment"],
-  "/candidates": ["Candidates", "Discover, organize, and evaluate your candidate pool.", "Add Candidate"],
-  "/invitations": ["Candidate Invitations", "Manage assessment invitations and monitor candidate responses.", "Send Invitation"],
-  "/evaluations": ["Evaluation Center", "Review candidate submissions and AI-assisted assessment results.", "Review Queue"],
-  "/reports": ["Performance Reports", "Explore candidate performance and assessment insights.", "Generate Report"],
-  "/comparison": ["Candidate Comparison", "Compare candidate performance side by side.", "Add Candidates"],
   "/analytics": ["Recruitment Analytics", "Understand your hiring performance through data.", "Export Report"],
   "/skill-insights": ["Skill Insights", "Understand technical strengths and skill gaps across candidates.", "Export Insights"],
   "/team": ["Team Members", "Manage your organization's hiring team.", "Invite Member"],
   "/activity": ["Activity Logs", "Track important actions and changes within your workspace.", "Export Logs"],
   "/settings": ["Settings", "Configure your workspace, profile, and account preferences.", "Save Changes"],
 };
-const AI_SCORE_PAGES = ["/candidates", "/evaluations", "/reports", "/comparison", "/skill-insights"];
+const AI_SCORE_PAGES = ["/skill-insights"];
 
 function Header({ page, toast }) {
   const [title, subtitle, action] = titles[page] || ["Dashboard", "Explore your workspace.", "Create"];
@@ -35,35 +28,13 @@ function SearchFilter({ placeholder = "Search...", toast }) {
   return <div className="toolbar"><label className="search-input"><Search size={16}/><input placeholder={placeholder}/></label><button className="filter-button" onClick={() => toast("Filters opened")}><SlidersHorizontal size={16}/>Filters</button></div>;
 }
 
-function Candidates({ toast }) {
-  const [selected,setSelected]=useState([]);
-  const toggle=name=>setSelected(s=>s.includes(name)?s.filter(n=>n!==name):[...s,name]);
-  return <><SearchFilter placeholder="Search candidates..." toast={toast}/>{selected.length>0&&<div className="bulk-toolbar"><strong>{selected.length} selected</strong><button onClick={()=>toast("Candidates shortlisted")}>Shortlist</button><button onClick={()=>toast("Export prepared")}>Export</button><button onClick={()=>setSelected([])}>Clear</button></div>}<article className="panel"><div className="table-wrap"><table><thead><tr><th><input type="checkbox" onChange={e=>setSelected(e.target.checked?candidates.map(c=>c.name):[])}/></th><th>Candidate</th><th>Email</th><th>Applied position</th><th>Skills</th><th>Experience</th><th>Status</th><th>Score</th><th>Applied</th><th></th></tr></thead><tbody>{candidates.map(c=><tr key={c.name}><td><input type="checkbox" checked={selected.includes(c.name)} onChange={()=>toggle(c.name)}/></td><td><div className="candidate-cell"><span className="avatar">{c.initials}</span><strong>{c.name}</strong></div></td><td>{c.email}</td><td>{c.role}</td><td><div className="skill-list">{c.skills.slice(0,2).map(s=><span key={s}>{s}</span>)}</div></td><td>{c.experience}</td><td><span className="status status-blue">{c.status}</span></td><td><strong className="score">{c.score}%</strong></td><td>{c.date}</td><td><button className="table-menu" onClick={()=>toast(`Profile opened for ${c.name}`)}><MoreHorizontal size={16}/></button></td></tr>)}</tbody></table></div><div className="pagination"><span>Showing 1–5 of 248 candidates</span><div><button><ChevronLeft size={15}/></button><button className="current">1</button><button>2</button><button>3</button><button><ChevronRight size={15}/></button></div></div></article></>;
-}
-
-function Invitations({ toast }) {
-  const stats=[["Total Invitations","248"],["Pending","32"],["Accepted","64"],["Completed","184"],["Expired","16"]];
-  return <><section className="mini-stats">{stats.map(([label,value])=><article key={label}><span>{label}</span><strong>{value}</strong></article>)}</section><SearchFilter placeholder="Search invitations..." toast={toast}/><article className="panel"><div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Assessment</th><th>Job position</th><th>Sent</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead><tbody>{invitations.map(i=><tr key={i.email}><td><div className="candidate-cell"><span className="avatar">{i.name.split(" ").map(n=>n[0]).join("")}</span><div><strong>{i.name}</strong><small>{i.email}</small></div></div></td><td>{i.assessment}</td><td>{i.job}</td><td>{i.sent}</td><td>{i.expires}</td><td><span className={`status status-${i.status.toLowerCase()}`}>{i.status}</span></td><td><div className="row-actions"><button title="Copy link" onClick={()=>toast("Invitation link copied")}><Copy size={15}/></button><button title="Resend" onClick={()=>toast("Invitation resent")}><RotateCcw size={15}/></button><button title="More" onClick={()=>toast(`Actions opened for ${i.name}`)}><MoreHorizontal size={15}/></button></div></td></tr>)}</tbody></table></div></article></>;
-}
-
-function EvaluationPages({ toast, page }) {
-  if (page === "/reports") return <Reports toast={toast}/>;
-  if (page === "/comparison") return <Comparison toast={toast}/>;
+function ManagementContent({ toast, page }) {
   if (page === "/analytics") return <Analytics toast={toast}/>;
   if (page === "/skill-insights") return <SkillInsights toast={toast}/>;
   if (page === "/team") return <Team toast={toast}/>;
   if (page === "/activity") return <Activity toast={toast}/>;
   if (page === "/settings") return <Settings toast={toast}/>;
-  return <><section className="mini-stats">{[["Pending","8"],["Processing","5"],["Completed","184"],["Failed","2"]].map(([l,v])=><article key={l}><span>{l}</span><strong>{v}</strong></article>)}</section><SearchFilter placeholder="Search evaluations..." toast={toast}/><article className="panel"><div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Position</th><th>Assessment</th><th>Submitted</th><th>Status</th><th>Score</th><th>Action</th></tr></thead><tbody>{candidates.map(c=><tr key={c.name}><td><div className="candidate-cell"><span className="avatar">{c.initials}</span><strong>{c.name}</strong></div></td><td>{c.role}</td><td>React Fundamentals</td><td>{c.date}</td><td><span className={`status ${c.status==="Completed"?"status-green":"status-orange"}`}>{c.status}</span></td><td><strong className="score">{c.score}%</strong></td><td><button className="review-button" onClick={()=>toast(`Review opened for ${c.name}`)}>Review</button></td></tr>)}</tbody></table></div></article></>;
-}
-
-function Reports({ toast }) {
-  return <><section className="report-stats"><article><span>Average score</span><strong>78.5%</strong><small className="positive">+4.2% vs last month</small></article><article><span>Highest score</span><strong>92%</strong><small>Ayesha Khan</small></article><article><span>Lowest score</span><strong>61%</strong><small>Usman Tariq</small></article><article><span>Completion rate</span><strong>74%</strong><small className="positive">+8.1% this month</small></article></section><section className="content-grid"><article className="panel"><div className="panel-heading"><div><h2>Skill performance</h2><p>Average score by technical skill</p></div></div><div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={[["React",88],["JavaScript",82],["TypeScript",76],["CSS",79],["Node.js",71],["SQL",68]].map(([skill,value])=>({skill,value}))}><CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="skill" axisLine={false} tickLine={false} tick={{fontSize:10}}/><YAxis axisLine={false} tickLine={false} tick={{fontSize:10}}/><Tooltip/><Bar dataKey="value" fill="#315fea" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></article><article className="report-card"><div className="report-profile"><span className="avatar">AK</span><div><h3>Ayesha Khan</h3><p>Junior React Developer</p></div><strong>92%</strong></div><h4>AI-generated feedback</h4><p>Strong understanding of React fundamentals, component design, state management, and responsive UI patterns.</p><div className="feedback-columns"><div><h5>Strengths</h5><span>React Hooks</span><span>State management</span><span>Clean code</span></div><div><h5>Improve</h5><span>Performance</span><span>Testing</span></div></div><button className="primary-button" onClick={()=>toast("Full report opened")}>View full report</button></article></section></>;
-}
-
-function Comparison({ toast }) {
-  const compare=[candidates[0],candidates[1],candidates[2]];
-  return <><section className="comparison-grid">{compare.map((c,i)=><article className="candidate-compare" key={c.name}><div className={`candidate-band band-${i}`}><span className="avatar">{c.initials}</span><button onClick={()=>toast(`${c.name} removed`)}>×</button></div><h3>{c.name}</h3><p>{c.role}</p><strong className="compare-score">{c.score}%</strong><small>Overall score</small></article>)}<button className="add-candidate" onClick={()=>toast("Candidate search opened")}><Plus size={20}/>Add candidate</button></section><article className="panel"><div className="panel-heading"><h2>Technical skill comparison</h2></div><div className="table-wrap"><table><thead><tr><th>Skill</th>{compare.map(c=><th key={c.name}>{c.name}</th>)}</tr></thead><tbody>{["React","JavaScript","TypeScript","CSS","Testing"].map((skill,i)=><tr key={skill}><td><strong>{skill}</strong></td>{compare.map((c,j)=><td key={c.name}><div className="mini-score"><span><i style={{width:`${Math.max(45,c.score-i*4-j*2)}%`}}/></span><strong>{Math.max(45,c.score-i*4-j*2)}%</strong></div></td>)}</tr>)}</tbody></table></div></article></>;
+  return null;
 }
 
 function Analytics() {
@@ -124,10 +95,5 @@ function Settings({ toast }) {
 
 export default function ManagementPages({ toast }) {
   const { pathname }=useLocation();
-  const collectionPage=["/candidates","/invitations"].includes(pathname);
-  return <><Header page={pathname} toast={toast}/>
-    {pathname === "/candidates" && <Candidates toast={toast}/>}
-    {pathname === "/invitations" && <Invitations toast={toast}/>}
-    {!collectionPage && <EvaluationPages toast={toast} page={pathname}/>}
-  </>;
+  return <><Header page={pathname} toast={toast}/><ManagementContent toast={toast} page={pathname}/></>;
 }

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BriefcaseBusiness, ChevronLeft, ChevronRight, MoreHorizontal, Plus, Search } from "lucide-react";
+import { Archive, BriefcaseBusiness, Edit3, Eye, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/authContext";
+import { EmptyState, PageHeader, RowMenu, SearchInput, StatusTabs } from "../../components/ui";
 import { JOB_PAGE_SIZE, listJobCounts, listJobs, setJobStatus, softDeleteJob } from "./jobsApi";
 
 const TABS = [
@@ -88,63 +89,55 @@ export default function JobsPage({ toast }) {
   const total = current?.count ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / JOB_PAGE_SIZE));
 
-  return <div className={current ? "" : "is-loading"}>
-    <header className="d-head">
-      <div><small>{org?.name ?? "Workspace"}</small><h1>Jobs</h1><p>Manage job openings, skills, and candidate benchmarks.</p></div>
-      {canWrite && <button className="primary-button" onClick={() => navigate("/jobs/new")}><Plus size={17} />Create job</button>}
-    </header>
-    <div className="jobs-tabs" role="tablist" aria-label="Filter jobs by status">
-      {TABS.map(([value, label]) => <button key={value} role="tab" aria-selected={status === value}
-        className={status === value ? "active" : ""} onClick={() => { setStatus(value); setPage(1); }}>
-        {label}<span>{current?.counts?.[value] ?? "—"}</span>
-      </button>)}
-    </div>
-    <div className="jobs-toolbar">
-      <label className="search-input"><Search size={16} /><input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder="Search jobs by title…" /></label>
-      <span>{total} {total === 1 ? "job" : "jobs"}</span>
+  return <div className="ui-page">
+    <PageHeader eyebrow={org?.name ?? "Workspace"} title="Jobs" description="Manage job openings, skills, and candidate benchmarks."
+      actions={canWrite && <button className="primary-button" onClick={() => navigate("/jobs/new")}><Plus size={17}/>Create job</button>}/>
+    <StatusTabs tabs={TABS.map(([key, label]) => ({ key, label, count: current?.counts?.[key] ?? "—" }))}
+      value={status} onChange={value => { setStatus(value); setPage(1); }}/>
+    <div className="ui-toolbar">
+      <SearchInput value={search} onChange={value => { setSearch(value); setPage(1); }} placeholder="Search jobs by title…"/>
+      <span className="ui-count">{total} {total === 1 ? "job" : "jobs"}</span>
     </div>
     {actionError && <div className="d-banner error" role="alert">{actionError}</div>}
     {current?.error && <div className="d-banner error" role="alert">Couldn’t load jobs: {current.error}</div>}
-    {current && !current.error && rows.length === 0 && (
-      <section className="d-card d-empty jobs-empty">
-        <BriefcaseBusiness size={26} />
-        <h2>{search || status !== "all" ? "No jobs match these filters" : "Create your first job"}</h2>
-        <p>{search || status !== "all" ? "Try another search or status filter." : "Create a job to start collecting applications."}</p>
-        {canWrite && !search && status === "all" && <button className="primary-button" onClick={() => navigate("/jobs/new")}><Plus size={16} />Create job</button>}
-      </section>
-    )}
-    {rows.length > 0 && <article className="panel jobs-panel">
-      <div className="table-wrap"><table className="jobs-table">
-        <thead><tr><th>Job</th><th>Work mode &amp; location</th><th>Skills</th><th>Applicants</th><th>Published assessments</th><th>Status</th>{canWrite && <th><span className="sr-only">Actions</span></th>}</tr></thead>
+    {!current && <div className="ui-card is-loading" role="status">Loading jobs…</div>}
+    {current && !current.error && rows.length === 0 && <section className="ui-card">
+      <EmptyState
+        icon={BriefcaseBusiness}
+        title={search || status !== "all" ? "No jobs match these filters" : "Create your first job"}
+        description={search || status !== "all" ? "Try another search or status filter." : "Create a job to start collecting applications."}
+        action={canWrite && !search && status === "all" ? { label: "Create job", icon: Plus, onClick: () => navigate("/jobs/new") } : undefined}
+      />
+    </section>}
+    {rows.length > 0 && <section className="ui-card">
+      <div className="ui-table-wrap"><table className="ui-table">
+        <thead><tr><th>Job</th><th>Work mode &amp; location</th><th>Skills</th><th>Pipeline</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{rows.map(job => {
           const skills = (job.job_skills ?? []).map(row => row.skills?.name).filter(Boolean);
           const publishedAssessments = (job.assessments ?? []).filter(assessment => assessment.status === "published").length;
           return <tr key={job.id}>
-            <td><Link className="job-title-link" to={`/jobs/${job.id}`}><strong>{job.title}</strong><small>{job.department || "No department"}</small></Link></td>
-            <td><strong>{job.work_mode.replace("_", " ")}</strong><small>{job.location || "Location not specified"}</small></td>
-            <td><div className="skill-list">{skills.length ? skills.slice(0, 3).map(name => <span key={name}>{name}</span>) : <small>No skills</small>}{skills.length > 3 && <span>+{skills.length - 3}</span>}</div></td>
-            <td>{applicationCount(job)}</td>
-            <td>{publishedAssessments}</td>
+            <td><Link className="ui-cell ui-cell-link" to={`/jobs/${job.id}`}><strong>{job.title}</strong><small>{job.department || "No department"}</small></Link></td>
+            <td><div className="ui-cell"><strong>{job.work_mode.replace("_", " ")}</strong><small>{job.location || "Location not specified"}</small></div></td>
+            <td><div className="ui-skill-list">{skills.length ? skills.slice(0, 3).map(name => <span key={name}>{name}</span>) : <small>No skills</small>}{skills.length > 3 && <span>+{skills.length - 3}</span>}</div></td>
+            <td><div className="ui-cell"><strong>{applicationCount(job)} applicants</strong><small>{publishedAssessments} published assessments</small></div></td>
             <td><span className={`status status-${STATUS_PILL[job.status]}`}>{job.status}</span></td>
-            {canWrite && <td><details className="job-actions">
-              <summary aria-label={`Actions for ${job.title}`}><MoreHorizontal size={18} /></summary>
-              <div className="job-action-menu">
-                <button onClick={() => navigate(`/jobs/${job.id}/edit`)}>Edit</button>
-                {job.status !== "open" && <button disabled={busyId === job.id} onClick={() => changeStatus(job, "open")}>Publish</button>}
-                {job.status === "open" && <button disabled={busyId === job.id} onClick={() => changeStatus(job, "paused")}>Pause</button>}
-                {job.status !== "closed" && <button disabled={busyId === job.id} onClick={() => changeStatus(job, "closed")}>Close</button>}
-                <button className="danger-action" disabled={busyId === job.id} onClick={() => setDeleteTarget(job)}>Delete</button>
-              </div>
-            </details></td>}
+            <td className="ui-end"><RowMenu label={`Actions for ${job.title}`} items={canWrite ? [
+              { label: "View job", icon: Eye, onClick: () => navigate(`/jobs/${job.id}`) },
+              { label: "Edit", icon: Edit3, onClick: () => navigate(`/jobs/${job.id}/edit`) },
+              ...(job.status !== "open" ? [{ label: "Publish", icon: Play, disabled: busyId === job.id, onClick: () => changeStatus(job, "open") }] : []),
+              ...(job.status === "open" ? [{ label: "Pause", icon: Pause, disabled: busyId === job.id, onClick: () => changeStatus(job, "paused") }] : []),
+              ...(job.status !== "closed" ? [{ label: "Close", icon: Archive, disabled: busyId === job.id, onClick: () => changeStatus(job, "closed") }] : []),
+              { label: "Delete", icon: Trash2, danger: true, disabled: busyId === job.id, onClick: () => setDeleteTarget(job) },
+            ] : [{ label: "View job", icon: Eye, onClick: () => navigate(`/jobs/${job.id}`) }]}/></td>
           </tr>;
         })}</tbody>
       </table></div>
-      <footer className="jobs-pagination"><span>Showing {(page - 1) * JOB_PAGE_SIZE + 1}–{Math.min(page * JOB_PAGE_SIZE, total)} of {total}</span>
-        <div><button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button>
+      <footer className="ui-pager"><span>Showing {(page - 1) * JOB_PAGE_SIZE + 1}–{Math.min(page * JOB_PAGE_SIZE, total)} of {total}</span>
+        <div><button className="secondary-button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>
           <span>Page {page} of {pageCount}</span>
-          <button aria-label="Next page" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div>
+          <button className="secondary-button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
       </footer>
-    </article>}
+    </section>}
     {deleteTarget && <div className="modal-backdrop job-confirm-backdrop">
       <section className="job-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-job-heading">
         <h2 id="delete-job-heading">Delete {deleteTarget.title}?</h2>

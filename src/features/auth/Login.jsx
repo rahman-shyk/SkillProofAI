@@ -12,7 +12,7 @@ export default function Login() {
   const params = new URLSearchParams(location.search);
   const emailParam = params.get("email") || "";
   const next = safeNext(params.get("next"));
-  const [mode, setMode] = useState("signin");
+  const [mode, setMode] = useState(params.get("mode") === "signup" ? "signup" : "signin");
   const [accountType, setAccountType] = useState(params.get("role") === "candidate" ? "candidate" : "company_user");
   const [form, setForm] = useState({ fullName: "", email: emailParam, password: "" });
   const [busy, setBusy] = useState(false);
@@ -21,7 +21,9 @@ export default function Login() {
   const set = key => event => setForm(current => ({ ...current, [key]: event.target.value }));
 
   if (session) {
-    const destination = profile?.account_type === "candidate" ? "/candidate" : next;
+    const candidateNext = next === "/candidate" || next.startsWith("/candidate/") || next.startsWith("/invite/")
+      ? next : "/candidate";
+    const destination = profile?.account_type === "candidate" ? candidateNext : next;
     return <Navigate to={destination} replace />;
   }
 

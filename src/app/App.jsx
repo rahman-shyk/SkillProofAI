@@ -12,7 +12,9 @@ import ForgotPassword from "../features/auth/ForgotPassword";
 import ResetPassword from "../features/auth/ResetPassword";
 import RequireAuth, { FullPageSpinner } from "../features/auth/RequireAuth";
 import ConsentGate from "../features/auth/ConsentGate";
-import { CandidateHome, InvitationPage, LegalPageNotFound, PrivacyPage, TermsPage } from "../features/auth/PublicPages";
+import { InvitationPage, LegalPageNotFound, PrivacyPage, TermsPage } from "../features/auth/PublicPages";
+import CandidateLayout from "../features/candidate-portal/CandidateLayout";
+import InviteLandingPage from "../features/candidate-portal/InviteLandingPage";
 import { AuthProvider } from "../features/auth/AuthProvider";
 import { useAuth } from "../features/auth/authContext";
 import { DashboardProvider } from "../features/dashboard/DashboardData";
@@ -24,15 +26,25 @@ import JobDetailPage from "../features/jobs/JobDetailPage";
 import AssessmentsPage from "../features/assessments/AssessmentsPage";
 import AssessmentEditorPage from "../features/assessments/AssessmentEditorPage";
 import AssessmentPreviewPage from "../features/assessments/AssessmentPreviewPage";
+import CandidatesPage from "../features/candidates/CandidatesPage";
+import InvitationsPage from "../features/invitations/InvitationsPage";
+import EvaluationCenterPage from "../features/evaluations/EvaluationCenterPage";
+import ReportPage from "../features/evaluations/ReportPage";
+import ComparisonPage from "../features/comparison/ComparisonPage";
 import "./app.css";
 import "./theme.css";
+import "./ui.css";
+import "../features/candidate-portal/candidate-portal.css";
+import "../features/evaluations/evaluations.css";
+import "../features/comparison/comparison.css";
+import "../features/feedback/feedback.css";
 
 const navigation = [
   { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
   { section: "RECRUITMENT", items: [
     { label: "Jobs", path: "/jobs", icon: BriefcaseBusiness },
     { label: "Assessments", path: "/assessments", icon: ClipboardCheck },
-    { label: "Candidates", path: "/candidates", icon: Users, count: 8 },
+    { label: "Candidates", path: "/candidates", icon: Users },
     { label: "Invitations", path: "/invitations", icon: Mail },
   ]},
   { section: "EVALUATION", items: [
@@ -56,6 +68,7 @@ const pageTitles = Object.fromEntries(navigation.flatMap(group => group.items.ma
 const ROLE_LABEL = { owner: "Owner", admin: "Admin", recruiter: "Recruiter", hiring_manager: "Hiring Manager", technical_reviewer: "Technical Reviewer" };
 const JOB_WRITER_ROLES = ["owner", "admin", "recruiter"];
 const ASSESSMENT_WRITER_ROLES = ["owner", "admin", "recruiter"];
+const REVIEWER_ROLES = ["owner", "admin", "recruiter", "hiring_manager", "technical_reviewer"];
 const initialsOf = name => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
 
 function useIdentity() {
@@ -69,9 +82,11 @@ function useIdentity() {
   };
 }
 
-function Sidebar({ open, collapsed, closeMobile, toast }) {
+function Sidebar({ open, collapsed, closeMobile }) {
   const { orgName, personName, roleLabel } = useIdentity();
-  const awaiting = useDashboard().data?.kpis.awaiting ?? 0;
+  const dashboard = useDashboard();
+  const awaiting = dashboard.data?.kpis.awaiting ?? 0;
+  const navigate = useNavigate();
   return (
     <>
       {open && <button className="mobile-overlay" onClick={closeMobile} aria-label="Close navigation" />}
@@ -85,16 +100,20 @@ function Sidebar({ open, collapsed, closeMobile, toast }) {
           {navigation.map(group => (
             <div className="nav-group" key={group.section}>
               <div className="nav-section-title">{group.section}</div>
-              {group.items.map(({ label, path, icon: Icon, count }) => (
-                <NavLink to={path} end={path === "/"} key={path} onClick={closeMobile}
+              {group.items.map(({ label, path, icon: Icon, count }) => {
+                const dynamicCount = label === "Candidates" ? dashboard.data?.kpis.totalCandidates
+                  : label === "Invitations" ? dashboard.data?.kpis.pending
+                    : label === "Evaluation Center" ? awaiting
+                      : count;
+                return <NavLink to={path} end={path === "/"} key={path} onClick={closeMobile}
                   className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} title={collapsed ? label : undefined}>
-                  <Icon size={18} /><span>{label}</span>{count && <b className="nav-count">{count}</b>}
-                </NavLink>
-              ))}
+                  <Icon size={18} /><span>{label}</span>{dynamicCount != null && <b className="nav-count">{dynamicCount}</b>}
+                </NavLink>;
+              })}
             </div>
           ))}
         </nav>
-        <div className="assist"><b><Sparkles size={14} />AI assist</b>{awaiting > 0 ? `${awaiting} report${awaiting === 1 ? " is" : "s are"} ready for your review.` : "You’re all caught up."}{awaiting > 0 && <><br /><button onClick={() => toast("Opening Evaluation Center")}>Review now</button></>}</div>
+        <div className="assist"><b><Sparkles size={14} />AI assist</b>{awaiting > 0 ? `${awaiting} report${awaiting === 1 ? " is" : "s are"} ready for your review.` : "You’re all caught up."}{awaiting > 0 && <><br /><button onClick={() => navigate("/evaluations")}>Review now</button></>}</div>
         <div className="sidebar-profile">
           <div className="company-avatar">{initialsOf(orgName)}</div>
           <div className="profile-copy"><strong>{orgName}</strong><span>{personName} · {roleLabel}</span></div>
@@ -113,7 +132,7 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const location = useLocation();
-  const title = pageTitles[location.pathname] || "Dashboard";
+  const title = pageTitles[location.pathname] || (location.pathname.startsWith("/reports/") ? "Performance Reports" : "Dashboard");
 
   useEffect(() => {
     const handler = event => {
@@ -209,7 +228,7 @@ function Shell() {
   const toast = message => { setToastMessage(message); window.clearTimeout(window.skillproofToast); window.skillproofToast = window.setTimeout(() => setToastMessage(""), 2600); };
   return <ConsentGate>
     <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
-      <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} toast={toast} />
+      <Sidebar open={mobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} closeMobile={() => setMobileOpen(false)} />
       <main className="main-area">
         <Topbar setMobileOpen={setMobileOpen} collapsed={collapsed} setCollapsed={setCollapsed} toast={toast} />
         <div className="page-content">
@@ -223,6 +242,13 @@ function Shell() {
             <Route path="/assessments/new" element={<RequireAuth roles={ASSESSMENT_WRITER_ROLES}><AssessmentEditorPage toast={toast} creatingNew /></RequireAuth>} />
             <Route path="/assessments/:assessmentId/preview" element={<AssessmentPreviewPage />} />
             <Route path="/assessments/:assessmentId" element={<AssessmentEditorPage toast={toast} />} />
+            <Route path="/candidates" element={<CandidatesPage toast={toast} />} />
+            <Route path="/candidates/:candidateId" element={<CandidatesPage toast={toast} />} />
+            <Route path="/invitations" element={<InvitationsPage toast={toast} />} />
+            <Route path="/evaluations" element={<RequireAuth roles={REVIEWER_ROLES}><EvaluationCenterPage toast={toast} /></RequireAuth>} />
+            <Route path="/reports" element={<RequireAuth roles={REVIEWER_ROLES}><EvaluationCenterPage toast={toast} reports /></RequireAuth>} />
+            <Route path="/reports/:applicationId" element={<RequireAuth roles={REVIEWER_ROLES}><ReportPage toast={toast} /></RequireAuth>} />
+            <Route path="/comparison" element={<RequireAuth roles={REVIEWER_ROLES}><ComparisonPage toast={toast} /></RequireAuth>} />
             <Route path="*" element={<ManagementPages toast={toast} />} />
           </Routes>
         </div>
@@ -254,12 +280,12 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/invite/:token" element={<InvitationPage />} />
+            <Route path="/invite/:token" element={<InviteLandingPage />} />
             <Route path="/join/:token" element={<InvitationPage joining />} />
             <Route path="/legal/terms" element={<TermsPage />} />
             <Route path="/legal/privacy" element={<PrivacyPage />} />
             <Route path="/legal/*" element={<LegalPageNotFound />} />
-            <Route path="/candidate" element={<RequireAuth accountType="candidate"><ConsentGate><CandidateHome /></ConsentGate></RequireAuth>} />
+            <Route path="/candidate/*" element={<CandidateLayout />} />
             <Route path="/*" element={<CompanyRouter />} />
           </Routes>
         </DashboardProvider>

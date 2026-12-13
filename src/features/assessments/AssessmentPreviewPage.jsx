@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Clock3 } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/authContext";
 import { getAssessmentPreview, isAssessmentId } from "./assessmentsApi";
+import AssessmentRunner from "../candidate-portal/AssessmentRunner";
+import SafeMarkdown from "../candidate-portal/SafeMarkdown";
 
 export default function AssessmentPreviewPage() {
   const { assessmentId } = useParams();
   const { org } = useAuth();
+  const navigate = useNavigate();
   const [result, setResult] = useState(null);
   const validAssessmentId = isAssessmentId(assessmentId);
 
   useEffect(() => {
-    if (!org?.id || !validAssessmentId) return;
+    if (!assessmentId || !org?.id || !validAssessmentId) return undefined;
     let active = true;
     getAssessmentPreview(supabase, org.id, assessmentId)
       .then(data => { if (active) setResult(data ? { data } : { error: "This assessment could not be found." }); })
@@ -31,18 +34,10 @@ export default function AssessmentPreviewPage() {
       <h1>{assessment.title}</h1><p>{assessment.description}</p></div>
       <Link className="secondary-button" to={`/assessments/${assessmentId}`}><ArrowLeft size={16}/>Back to editor</Link>
     </header>
-    <div className="assessment-preview-meta"><span><Clock3 size={17}/>{assessment.duration_minutes} minutes</span><strong>Preview mode · answers are not saved</strong></div>
-    {assessment.instructions && <section className="d-card assessment-preview-instructions"><h2>Instructions</h2><p>{assessment.instructions}</p></section>}
-    {assessment.assessment_tasks.length ? assessment.assessment_tasks.map((task, index) => <article className="d-card assessment-preview-question" key={task.id}>
-      <div className="assessment-preview-question-heading"><div><small>QUESTION {index + 1} · {task.task_type.replaceAll("_", " ")}</small><h2>{task.title}</h2></div><b>{task.max_points} pts</b></div>
-      <p className="assessment-preview-prompt">{task.prompt}</p>
-      {task.starter_code && <pre className="assessment-code">{task.starter_code}</pre>}
-      {task.task_type === "multiple_choice" && <div className="assessment-preview-options">
-        {(task.options ?? []).map(option => <label key={option.id}><input type="radio" name={`preview-${task.id}`}/>{option.text}</label>)}
-      </div>}
-      {task.task_type !== "multiple_choice" && <label className="assessment-preview-answer">Your response
-        <textarea rows={task.task_type === "coding" || task.task_type === "frontend_build" ? 9 : 5} placeholder="Candidate answer field (preview only)" readOnly/>
-      </label>}
-    </article>) : <div className="d-card d-empty">This assessment has no tasks yet.</div>}
+    {assessment.instructions && <section className="d-card assessment-preview-instructions">
+      <h2>Instructions</h2><SafeMarkdown>{assessment.instructions}</SafeMarkdown>
+    </section>}
+    <AssessmentRunner mode="preview" assessment={assessment} tasks={assessment.assessment_tasks}
+      onExitPreview={() => navigate(`/assessments/${assessmentId}`)}/>
   </div>;
 }

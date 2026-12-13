@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/authContext";
+import { useDashboard } from "../dashboard/dashboardContext";
 import GenerateAssessmentModal from "../assessments/GenerateAssessmentModal";
+import InviteWizard from "../invitations/InviteWizard";
 import { getJob, getJobAssessments, getJobPipeline, setJobStatus } from "./jobsApi";
 
 const WRITERS = ["owner", "admin", "recruiter"];
@@ -20,6 +22,7 @@ function formatDate(value) {
 export default function JobDetailPage({ toast }) {
   const { jobId } = useParams();
   const { role } = useAuth();
+  const { refresh: refreshDashboard } = useDashboard();
   const navigate = useNavigate();
   const canWrite = WRITERS.includes(role);
   const [tab, setTab] = useState("overview");
@@ -28,6 +31,7 @@ export default function JobDetailPage({ toast }) {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const requestKey = `${jobId}:${reload}`;
   const current = loadResult?.key === requestKey ? loadResult : null;
 
@@ -126,7 +130,9 @@ export default function JobDetailPage({ toast }) {
       <section className="d-card"><h2>Applications by stage</h2><div className="pipeline-counts">
         {PIPELINE_STAGES.map(stage => <div key={stage}><span>{STAGE_LABEL[stage]}</span><strong>{stageCounts[stage] ?? 0}</strong></div>)}
       </div></section>
-      <section className="d-card"><h2>Recent applications</h2>
+      <section className="d-card"><div className="job-section-heading"><h2>Recent applications</h2>
+        {canWrite && <button className="primary-button" onClick={() => setInviteOpen(true)}>Invite candidates</button>}
+      </div>
         {pipeline.applications.length ? <div className="job-applications-list">{pipeline.applications.map(application =>
           <Link key={application.application_id} to={`/reports/${application.application_id}`} className="job-application-item">
             <div><strong>{application.full_name}</strong><small>{application.email} · {formatDate(application.stage_changed_at)}</small></div>
@@ -135,5 +141,7 @@ export default function JobDetailPage({ toast }) {
       </section>
     </div>}
     {generatorOpen && <GenerateAssessmentModal job={job} close={() => setGeneratorOpen(false)} toast={toast} />}
+    {inviteOpen && <InviteWizard orgId={job.organization_id} initialJobId={job.id}
+      close={() => setInviteOpen(false)} onComplete={() => { setReload(value => value + 1); refreshDashboard(); }} toast={toast}/>}
   </div>;
 }

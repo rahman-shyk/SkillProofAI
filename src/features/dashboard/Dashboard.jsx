@@ -79,7 +79,9 @@ export default function Dashboard({ toast }) {
               <div className="d-actions">
                 <a className="round" aria-label="Email candidate" href={`mailto:${hero.email}`}><Mail size={18} /></a>
                 <button className="round" aria-label="Message candidate" onClick={() => toast("Messaging is coming soon")}><MessageCircle size={18} /></button>
-                <button className="primary-button" onClick={() => toast(`Opening report for ${hero.name}`)}><FileText size={16} />Open report</button>
+                <button className="primary-button" onClick={() => hero.applicationId
+                  ? navigate(`/reports/${hero.applicationId}`)
+                  : toast("Sign in to open a live candidate report")}><FileText size={16} />Open report</button>
               </div>
             </div>
           </article>
@@ -134,7 +136,20 @@ export default function Dashboard({ toast }) {
           <div className="table-wrap">
             {tab === "candidates" ? (
               <table><thead><tr><th>Candidate</th><th>Role</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>
-                {candidates.map(c => <tr key={c.id}>
+                {candidates.map(c => <tr key={c.id}
+                  className={c.applicationId ? "dashboard-report-row" : ""}
+                  role={c.applicationId ? "link" : undefined}
+                  tabIndex={c.applicationId ? 0 : undefined}
+                  aria-label={c.applicationId ? `Open report for ${c.name}` : undefined}
+                  onClick={event => {
+                    if (c.applicationId && !event.target.closest("a,button")) navigate(`/reports/${c.applicationId}`);
+                  }}
+                  onKeyDown={event => {
+                    if (c.applicationId && (event.key === "Enter" || event.key === " ")) {
+                      event.preventDefault();
+                      navigate(`/reports/${c.applicationId}`);
+                    }
+                  }}>
                   <td><div className="candidate-cell"><span className="avatar">{c.initials}</span><div><strong>{c.name}</strong><small>{c.date}</small></div></div></td>
                   <td>{c.role}</td>
                   <td>{c.score == null ? <span className="d-sub">Not scored</span> : <div className="d-score"><span><i style={{ width: `${c.score}%` }} /></span>{c.score}</div>}</td>

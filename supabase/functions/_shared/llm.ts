@@ -14,6 +14,8 @@ interface CallLlmOptions {
   maxOutputTokens: number;
   json?: boolean;
   thinking?: ThinkingLevel;
+  timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 // check_type specs: unit_test {language,test_code,function_name}; output_match {input,expected,trim:true};
@@ -55,8 +57,13 @@ export async function callLLM(options: CallLlmOptions): Promise<LlmResult> {
   let response: Response | null = null;
 
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (options.signal?.aborted) throw new Error("The AI request exceeded its time budget.");
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60_000);
+    const timeoutMs = options.timeoutMs ?? 60_000;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const abortWithCaller = () => controller.abort();
+    options.signal?.addEventListener("abort", abortWithCaller, { once: true });
+    if (options.signal?.aborted) controller.abort();
     try {
       response = await fetch(endpoint, {
         method: "POST",
@@ -65,10 +72,11 @@ export async function callLLM(options: CallLlmOptions): Promise<LlmResult> {
         signal: controller.signal,
       });
     } catch (error) {
-      if (controller.signal.aborted) throw new Error("The AI request timed out after 60 seconds.");
+      if (controller.signal.aborted) throw new Error(`The AI request timed out after ${Math.ceil(timeoutMs / 1000)} seconds.`);
       throw new Error(`The AI provider could not be reached: ${error instanceof Error ? error.message : "network error"}`);
     } finally {
       clearTimeout(timeoutId);
+      options.signal?.removeEventListener("abort", abortWithCaller);
     }
 
     if (response.ok || (response.status !== 429 && response.status < 500) || attempt === 1) break;

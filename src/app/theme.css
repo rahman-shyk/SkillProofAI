@@ -264,6 +264,13 @@ td {
 .candidate-cell small {
   font-size: 11.5px;
 }
+.dashboard-report-row {
+  cursor: pointer;
+}
+.dashboard-report-row:focus-visible {
+  outline: 2px solid var(--lilac-ink);
+  outline-offset: -2px;
+}
 .status {
   height: 26px;
   padding: 0 11px;
@@ -912,4 +919,98 @@ td {
 }
 .auth-card .primary-button:disabled {
   opacity: 0.5;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body,
+  .app-shell,
+  .main-area {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .sidebar,
+  .topbar,
+  .toast,
+  .ui-page-header-actions,
+  .ui-menu-btn,
+  .eval-dialog-backdrop,
+  .eval-copy-button,
+  .eval-note-form {
+    display: none !important;
+  }
+  .page-content {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .eval-page {
+    gap: 10px !important;
+    color: #111 !important;
+  }
+  .eval-page .d-card,
+  .eval-page .ui-note {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #d5d5d5 !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .eval-report-hero,
+  .eval-insights-grid,
+  .eval-process-grid,
+  .eval-notes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .eval-task:not([open]) > .eval-task-body {
+    display: grid !important;
+  }
+  .eval-code {
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    color: #111 !important;
+    background: #f4f4f4 !important;
+  }
+  .eval-report a {
+    color: #111 !important;
+    text-decoration: none !important;
+  }
+  .comparison-picker,
+  .comparison-saved,
+  .comparison-page > .ui-page-header-actions,
+  .comparison-shortlist-check,
+  .comparison-report-link,
+  .comparison-dialog-backdrop {
+    display: none !important;
+  }
+  .comparison-matrix-wrap {
+    overflow: visible !important;
+    border: 1px solid #d5d5d5 !important;
+  }
+  .comparison-matrix-wrap > .comparison-matrix {
+    min-width: 0 !important;
+  }
+  .comparison-matrix th,
+  .comparison-matrix td {
+    padding: 6px !important;
+    color: #111 !important;
+    font-size: 9px !important;
+  }
+  .comparison-matrix .comparison-sticky-column {
+    position: static !important;
+    box-shadow: none !important;
+  }
+  .comparison-radar,
+  .comparison-matrix tr {
+    break-inside: avoid;
+  }
 }

@@ -97,7 +97,8 @@ export default function AssessmentEditorPage({ toast, creatingNew = false }) {
   }, [publishOpen, busy]);
 
   useEffect(() => {
-    if (!orgId || (!isNew && !validAssessmentId)) return;
+    if (!orgId) return undefined;
+    if (!isNew && (!assessmentId || !validAssessmentId)) return undefined;
     let active = true;
     if (isNew) {
       listAssessmentJobs(supabase, orgId).then(data => {
