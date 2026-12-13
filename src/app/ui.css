@@ -1,0 +1,450 @@
+/* =====================================================================
+   SkillProof AI | shared UI patterns (load AFTER theme.css)
+   Used by src/components/ui/*. Tokens come from theme.css.
+   ===================================================================== */
+
+/* page rhythm */
+.ui-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.ui-page-header {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.ui-page-header > div > p {
+  margin: 8px 0 0;
+  color: var(--mute);
+}
+.ui-page-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.candidate-section-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 18px var(--display);
+}
+.candidate-section-heading > .ui-badge {
+  background: #ececf1;
+  color: var(--ink);
+}
+.candidate-drawer {
+  min-height: 0;
+}
+.candidate-drawer-header {
+  flex: 0 0 auto;
+}
+.candidate-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.ui-filter-select {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ui-filter-select select {
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+/* toolbar: search on the left, count on the right */
+.ui-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+.ui-count {
+  color: var(--mute);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* single-pill search input (no nested boxes) */
+.ui-search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+.ui-search svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mute);
+  pointer-events: none;
+}
+.ui-search input {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 18px 0 44px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: box-shadow 0.15s;
+}
+.ui-search input::placeholder {
+  color: #9a9aa5;
+}
+.ui-search input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--lilac-ink);
+}
+
+/* status tabs: pill group with count badges */
+.ui-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 999px;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ui-tabs::-webkit-scrollbar {
+  display: none;
+}
+.ui-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ui-tab:hover {
+  color: var(--ink);
+}
+.ui-tab:focus-visible {
+  outline: 2px solid var(--lilac-ink);
+  outline-offset: 2px;
+}
+.ui-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.ui-badge {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #ececf1;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+.ui-tab[aria-selected="true"] .ui-badge {
+  background: #ffffff26;
+  color: #fff;
+}
+
+/* white card that holds a table */
+.ui-card {
+  background: #fff;
+  border-radius: var(--r);
+  padding: 8px 12px 4px;
+  min-width: 0;
+}
+.ui-card.is-loading {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.ui-table-wrap {
+  overflow-x: auto;
+}
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.ui-table th {
+  text-align: left;
+  padding: 14px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #9a9aa5;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.ui-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ui-table tbody tr:hover {
+  background: #fafafc;
+}
+.ui-table .ui-end {
+  text-align: right;
+  width: 1%;
+  white-space: nowrap;
+}
+.ui-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ui-cell strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ui-cell small,
+.ui-muted {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.ui-cell-link {
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ui-cell-link:hover strong,
+.ui-cell-title:hover {
+  color: var(--lilac-ink);
+  text-decoration: underline;
+}
+.ui-cell-title {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ui-score {
+  color: var(--ink);
+}
+.ui-skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 260px;
+}
+.ui-skill-list span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f1f1f5;
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ui-cell-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #f1f1f5;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ui-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.ui-pager > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* empty state: centered, with an icon bubble */
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 56px 24px;
+}
+.ui-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--lilac);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+.ui-empty h3 {
+  margin: 0;
+  font: 600 20px var(--display);
+  letter-spacing: -0.4px;
+}
+.ui-empty p {
+  margin: 0;
+  max-width: 380px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ui-empty .primary-button {
+  margin-top: 10px;
+}
+
+/* compact note (use only where AI results are actually shown) */
+.ui-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.ui-note svg {
+  flex: none;
+}
+
+/* row action menu (list is rendered in a portal with position:fixed so tables never clip it) */
+.ui-menu-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  color: var(--mute);
+  cursor: pointer;
+}
+.ui-menu-btn:hover,
+.ui-menu-btn[aria-expanded="true"] {
+  background: #f1f1f5;
+  color: var(--ink);
+}
+.ui-menu-btn:focus-visible {
+  outline: 2px solid var(--lilac-ink);
+}
+.ui-menu-list {
+  position: fixed;
+  z-index: 1000;
+  min-width: 200px;
+  padding: 6px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 50px #10101326,
+    0 0 0 1px #ececf1;
+  display: flex;
+  flex-direction: column;
+}
+.ui-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ui-menu-list button:hover:not([disabled]),
+.ui-menu-list button:focus-visible {
+  background: #f4f4f7;
+  outline: none;
+}
+.ui-menu-list button.danger {
+  color: #b42318;
+}
+.ui-menu-list button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .ui-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ui-page-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .ui-search {
+    max-width: none;
+  }
+  .ui-card {
+    padding: 4px 8px;
+  }
+  .ui-table {
+    min-width: 680px;
+  }
+  .ui-empty {
+    padding: 40px 16px;
+  }
+  .ui-pager {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 380px) {
+  .ui-page-header-actions > .primary-button,
+  .ui-page-header-actions > .secondary-button {
+    width: 100%;
+  }
+}
