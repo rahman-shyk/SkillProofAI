@@ -3,25 +3,20 @@ import { useState } from "react";
 import {
   Plus, Search, Download, Sparkles, MoreHorizontal, SlidersHorizontal
 } from "lucide-react";
-import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../auth/authContext";
 
 const titles = {
   "/assessments": ["Assessments", "Create and manage practical skill assessments.", "Create Assessment"],
-  "/analytics": ["Recruitment Analytics", "Understand your hiring performance through data.", "Export Report"],
-  "/skill-insights": ["Skill Insights", "Understand technical strengths and skill gaps across candidates.", "Export Insights"],
   "/team": ["Team Members", "Manage your organization's hiring team.", "Invite Member"],
   "/activity": ["Activity Logs", "Track important actions and changes within your workspace.", "Export Logs"],
   "/settings": ["Settings", "Configure your workspace, profile, and account preferences.", "Save Changes"],
 };
-const AI_SCORE_PAGES = ["/skill-insights"];
-
 function Header({ page, toast }) {
   const [title, subtitle, action] = titles[page] || ["Dashboard", "Explore your workspace.", "Create"];
-  return <section className={`page-header ${AI_SCORE_PAGES.includes(page) ? "has-ai-note" : ""}`}><div><p className="eyebrow">TECHNOVA SOLUTIONS</p><h1>{title}</h1><p>{subtitle}</p></div><div className="header-actions">
-    {["/reports","/analytics","/skill-insights","/activity"].includes(page) && <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16}/>Export</button>}
+  return <section className="page-header"><div><p className="eyebrow">TECHNOVA SOLUTIONS</p><h1>{title}</h1><p>{subtitle}</p></div><div className="header-actions">
+    {["/reports","/activity"].includes(page) && <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16}/>Export</button>}
     <button className="primary-button" onClick={() => toast(`${action} opened`)}>{["/team","/invitations","/candidates","/jobs","/assessments"].includes(page) ? <Plus size={17}/> : <Sparkles size={17}/>} {action}</button>
-  </div>{AI_SCORE_PAGES.includes(page) && <p className="ai-decision-note">AI scores and summaries are decision support only. A human makes every hiring decision.</p>}</section>;
+  </div></section>;
 }
 
 function SearchFilter({ placeholder = "Search...", toast }) {
@@ -29,21 +24,10 @@ function SearchFilter({ placeholder = "Search...", toast }) {
 }
 
 function ManagementContent({ toast, page }) {
-  if (page === "/analytics") return <Analytics toast={toast}/>;
-  if (page === "/skill-insights") return <SkillInsights toast={toast}/>;
   if (page === "/team") return <Team toast={toast}/>;
   if (page === "/activity") return <Activity toast={toast}/>;
   if (page === "/settings") return <Settings toast={toast}/>;
   return null;
-}
-
-function Analytics() {
-  const trend=[{m:"Jul",applications:42,completed:28},{m:"Aug",applications:58,completed:42},{m:"Sep",applications:52,completed:38},{m:"Oct",applications:74,completed:57},{m:"Nov",applications:69,completed:61},{m:"Dec",applications:88,completed:74}];
-  return <><section className="mini-stats"><article><span>Application rate</span><strong>248</strong></article><article><span>Avg. completion time</span><strong>68m</strong></article><article><span>Candidate pass rate</span><strong>62%</strong></article><article><span>Time to shortlist</span><strong>4.2d</strong></article></section><section className="analytics-grid"><article className="panel"><div className="panel-heading"><div><h2>Application trends</h2><p>Applications and assessments completed</p></div></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trend}><CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Area type="monotone" dataKey="applications" stroke="#315fea" fill="#edf3ff"/><Area type="monotone" dataKey="completed" stroke="#14233f" fill="transparent"/></AreaChart></ResponsiveContainer></div></article><article className="panel"><div className="panel-heading"><div><h2>Hiring funnel</h2><p>Candidate conversion by stage</p></div></div><div className="funnel">{[["Applied",248,100],["Invited",204,82],["Completed",184,74],["Evaluated",142,57],["Shortlisted",64,26]].map(([label,v,w])=><div key={label}><span>{label}</span><i style={{width:`${w}%`}}/><strong>{v}</strong></div>)}</div></article></section></>;
-}
-
-function SkillInsights() {
-  return <><section className="skill-overview">{[["React","92 candidates","88 avg."],["JavaScript","184 candidates","82 avg."],["CSS","156 candidates","79 avg."],["TypeScript","118 candidates","76 avg."],["Node.js","96 candidates","71 avg."]].map(([name,count,score],i)=><article key={name}><div><span className={`skill-rank rank-${i}`}>{i+1}</span><div><h3>{name}</h3><p>{count}</p></div></div><strong>{score}</strong></article>)}</section><section className="analytics-grid"><article className="panel"><div className="panel-heading"><h2>Strongest technical areas</h2></div><div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart layout="vertical" data={[{skill:"React",score:88},{skill:"JavaScript",score:82},{skill:"CSS",score:79},{skill:"TypeScript",score:76},{skill:"Node.js",score:71}]}><XAxis type="number" hide/><YAxis dataKey="skill" type="category" axisLine={false} tickLine={false} width={70}/><Tooltip/><Bar dataKey="score" fill="#315fea" radius={[0,5,5,0]}/></BarChart></ResponsiveContainer></div></article><article className="panel"><div className="panel-heading"><h2>Skill gaps</h2></div><div className="skill-gaps">{[["Testing","Low proficiency","32%"],["System design","Needs improvement","41%"],["SQL","Needs improvement","48%"]].map(([skill,status,value])=><div key={skill}><span>{skill}</span><strong>{status}</strong><b>{value}</b></div>)}</div></article></section></>;
 }
 
 function Team({ toast }) {

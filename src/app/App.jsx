@@ -31,6 +31,8 @@ import InvitationsPage from "../features/invitations/InvitationsPage";
 import EvaluationCenterPage from "../features/evaluations/EvaluationCenterPage";
 import ReportPage from "../features/evaluations/ReportPage";
 import ComparisonPage from "../features/comparison/ComparisonPage";
+import AnalyticsPage from "../features/analytics/AnalyticsPage";
+import SkillInsightsPage from "../features/analytics/SkillInsightsPage";
 import "./app.css";
 import "./theme.css";
 import "./ui.css";
@@ -38,6 +40,7 @@ import "../features/candidate-portal/candidate-portal.css";
 import "../features/evaluations/evaluations.css";
 import "../features/comparison/comparison.css";
 import "../features/feedback/feedback.css";
+import "../features/analytics/analytics.css";
 
 const navigation = [
   { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
@@ -249,6 +252,8 @@ function Shell() {
             <Route path="/reports" element={<RequireAuth roles={REVIEWER_ROLES}><EvaluationCenterPage toast={toast} reports /></RequireAuth>} />
             <Route path="/reports/:applicationId" element={<RequireAuth roles={REVIEWER_ROLES}><ReportPage toast={toast} /></RequireAuth>} />
             <Route path="/comparison" element={<RequireAuth roles={REVIEWER_ROLES}><ComparisonPage toast={toast} /></RequireAuth>} />
+            <Route path="/analytics" element={<RequireAuth roles={REVIEWER_ROLES}><AnalyticsPage toast={toast} /></RequireAuth>} />
+            <Route path="/skill-insights" element={<RequireAuth roles={REVIEWER_ROLES}><SkillInsightsPage /></RequireAuth>} />
             <Route path="*" element={<ManagementPages toast={toast} />} />
           </Routes>
         </div>

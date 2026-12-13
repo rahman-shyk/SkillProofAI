@@ -3,7 +3,7 @@
 ## How to use
 
 1. Make sure `.github/copilot-instructions.md` is in the repo root. Copilot reads it automatically, so every prompt below assumes it.
-2. Run the SQL migrations in Supabase (SQL Editor, in order). Migrations `001`–`008` already exist; `008` finalizes `ai_runs` with the service role. Feature 06 adds `009` (submission-file storage), followed by `010` (feedback notifications), `011` (realtime) and `012` (analytics views).
+2. Run the SQL migrations in Supabase (SQL Editor, in order). Migrations `001`–`008` already exist; `008` finalizes `ai_runs` with the service role. Feature 06 adds `009` (submission-file storage), Feature 10 adds `010` (feedback notifications), and analytics adds `011` (reporting views).
 3. Open Copilot Chat in **Agent mode**. For each feature: open its file, paste the **whole file** as your message, then review the diff before accepting.
 4. After each feature run `npm run lint && npm run build`, walk through its **Acceptance checks**, and commit. One feature per branch/commit keeps mistakes easy to undo.
 5. Do the features in the order below. Later ones depend on earlier ones.
