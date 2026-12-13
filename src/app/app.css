@@ -231,7 +231,6 @@ button{cursor:pointer}
 @media(max-width:960px){.topbar{grid-template-columns:1fr 300px 1fr}.dashboard-bottom,.bottom-grid,.content-grid,.analytics-grid{grid-template-columns:1fr}.assessment-grid{grid-template-columns:repeat(2,1fr)}.mini-stats{grid-template-columns:repeat(3,1fr)}.report-stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);width:248px}.sidebar-open{transform:translateX(0)}.sidebar-collapsed{width:248px}.sidebar-collapsed .brand-copy,.sidebar-collapsed .nav-section-title,.sidebar-collapsed .nav-item span,.sidebar-collapsed .nav-count,.sidebar-collapsed .profile-copy,.sidebar-collapsed .sidebar-profile>svg{display:initial}.sidebar-collapsed .nav-item{justify-content:flex-start}.sidebar-collapsed .sidebar-profile{justify-content:flex-start}.mobile-overlay{display:block;position:fixed;z-index:25;inset:0;border:0;background:#14233f66}.mobile-close{display:grid;margin-left:auto}.main-area,.is-collapsed .main-area{margin-left:0}.desktop-collapse{display:none}.mobile-menu{display:grid}.topbar{height:60px;padding:0 14px;grid-template-columns:1fr auto}.breadcrumb span,.breadcrumb b{display:none}.global-search{position:absolute;left:14px;right:14px;top:68px;display:none}.topbar-actions>button:first-child{display:none}.topbar-actions{gap:2px}.page-content{padding:20px 14px}.page-header{align-items:flex-start}.page-header h1{font-size:22px}.header-actions .secondary-button{display:none}.six-stats{grid-template-columns:repeat(2,1fr)}.stat-card{height:104px;padding:13px}.stat-value{font-size:20px}.analytics-grid,.dashboard-bottom,.bottom-grid,.content-grid{gap:12px}.chart-wrap{height:190px}.pipeline-row{grid-template-columns:78px 1fr 24px}.assessment-grid,.comparison-grid,.skill-overview{grid-template-columns:1fr}.mini-stats,.report-stats{grid-template-columns:repeat(2,1fr)}.settings-layout{grid-template-columns:1fr}.settings-nav{display:flex;overflow-x:auto}.settings-nav button{width:auto;flex:none;padding:0 12px}.form-grid{grid-template-columns:1fr}.toolbar{height:auto}.search-input{width:65%}.popover.notifications{right:-40px;width:min(310px,calc(100vw - 28px))}.profile-menu{right:0}.comparison-grid{gap:10px}.candidate-compare{height:180px}.add-candidate{height:64px}}
 
-<<<<<<< HEAD
 .page-skeleton{display:grid;gap:14px;padding:12px 0}
 .page-skeleton span{height:76px;border-radius:11px;background:linear-gradient(90deg,#edf0f5 25%,#f7f8fb 50%,#edf0f5 75%);background-size:200% 100%;animation:skeleton-shimmer 1.4s ease-in-out infinite}
 .page-skeleton span:first-child{height:42px;width:42%}
@@ -239,7 +238,7 @@ button{cursor:pointer}
 .page-skeleton span:nth-child(3){height:120px}
 @keyframes skeleton-shimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.page-skeleton span{animation:none}}
-=======
+
 .team-panel{margin-bottom:16px;padding:18px}
 .team-panel .panel-heading{align-items:center}
 .team-panel .candidate-cell{min-width:170px}
@@ -278,7 +277,6 @@ button{cursor:pointer}
 .portal-loading{padding:60px;text-align:center;color:#69758a}
 .team-modal .d-banner{margin:0;border-radius:8px}
 @media(max-width:700px){.role-guide-grid,.activity-filters{grid-template-columns:1fr}.team-modal{padding:18px}.team-panel{padding:12px}.activity-log-panel{padding:6px}.activity-filters{gap:9px}}
->>>>>>> b1dc2fe03d4fd0d1a7a142410de2d588a150709c
 @media(max-width:380px){.six-stats,.mini-stats,.report-stats{grid-template-columns:1fr}.page-header{flex-direction:column}.header-actions{width:100%}.header-actions .primary-button{width:100%}.topbar-actions .popover-anchor:first-of-type{display:none}.candidate-compare{height:175px}}
 
 .assessments-page,.assessment-editor-page,.assessment-create-page,.assessment-candidate-preview{display:grid;gap:16px}

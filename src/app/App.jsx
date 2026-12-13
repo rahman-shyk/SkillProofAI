@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
-=======
-import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
->>>>>>> b1dc2fe03d4fd0d1a7a142410de2d588a150709c
 import {
   LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users, Mail, ScanLine,
   FileBarChart, GitCompareArrows, ChartNoAxesCombined, Lightbulb, UserRoundCog,
@@ -24,27 +19,10 @@ import { AuthProvider } from "../features/auth/AuthProvider";
 import { useAuth } from "../features/auth/authContext";
 import { DashboardProvider } from "../features/dashboard/DashboardData";
 import { useDashboard } from "../features/dashboard/dashboardContext";
-<<<<<<< HEAD
 import PageSkeleton from "./PageSkeleton";
-=======
-import ManagementPages from "../features/management/ManagementPages";
-import JobsPage from "../features/jobs/JobsPage";
-import JobFormPage from "../features/jobs/JobFormPage";
-import JobDetailPage from "../features/jobs/JobDetailPage";
-import AssessmentsPage from "../features/assessments/AssessmentsPage";
-import AssessmentEditorPage from "../features/assessments/AssessmentEditorPage";
-import AssessmentPreviewPage from "../features/assessments/AssessmentPreviewPage";
-import CandidatesPage from "../features/candidates/CandidatesPage";
-import InvitationsPage from "../features/invitations/InvitationsPage";
-import EvaluationCenterPage from "../features/evaluations/EvaluationCenterPage";
-import ReportPage from "../features/evaluations/ReportPage";
-import ComparisonPage from "../features/comparison/ComparisonPage";
-import AnalyticsPage from "../features/analytics/AnalyticsPage";
-import SkillInsightsPage from "../features/analytics/SkillInsightsPage";
 import NotificationPopover from "../features/notifications/NotificationPopover";
 import useNotifications from "../features/notifications/useNotifications";
 import { notificationLabel } from "../features/notifications/notificationsApi";
->>>>>>> b1dc2fe03d4fd0d1a7a142410de2d588a150709c
 import "./app.css";
 import "./theme.css";
 import "./ui.css";
@@ -55,6 +33,19 @@ import "../features/feedback/feedback.css";
 import "../features/analytics/analytics.css";
 
 const ManagementPages = lazy(() => import("../features/management/ManagementPages"));
+const JobsPage = lazy(() => import("../features/jobs/JobsPage"));
+const JobFormPage = lazy(() => import("../features/jobs/JobFormPage"));
+const JobDetailPage = lazy(() => import("../features/jobs/JobDetailPage"));
+const AssessmentsPage = lazy(() => import("../features/assessments/AssessmentsPage"));
+const AssessmentEditorPage = lazy(() => import("../features/assessments/AssessmentEditorPage"));
+const AssessmentPreviewPage = lazy(() => import("../features/assessments/AssessmentPreviewPage"));
+const CandidatesPage = lazy(() => import("../features/candidates/CandidatesPage"));
+const InvitationsPage = lazy(() => import("../features/invitations/InvitationsPage"));
+const EvaluationCenterPage = lazy(() => import("../features/evaluations/EvaluationCenterPage"));
+const ReportPage = lazy(() => import("../features/evaluations/ReportPage"));
+const ComparisonPage = lazy(() => import("../features/comparison/ComparisonPage"));
+const AnalyticsPage = lazy(() => import("../features/analytics/AnalyticsPage"));
+const SkillInsightsPage = lazy(() => import("../features/analytics/SkillInsightsPage"));
 
 const navigation = [
   { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
@@ -236,6 +227,14 @@ function Toast({ message }) {
   return <div className="toast"><Check size={16} /><span>{message}</span></div>;
 }
 
+function lazyPage(Component, props = {}) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Component {...props} />
+    </Suspense>
+  );
+}
+
 function Shell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -249,31 +248,27 @@ function Shell() {
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard toast={toast} />} />
-<<<<<<< HEAD
-            <Route path="*" element={<Suspense fallback={<PageSkeleton/>}><ManagementPages toast={toast}/></Suspense>} />
-=======
-            <Route path="/jobs" element={<JobsPage toast={toast} />} />
-            <Route path="/jobs/new" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
-            <Route path="/jobs/:jobId/edit" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
-            <Route path="/jobs/:jobId" element={<JobDetailPage toast={toast} />} />
-            <Route path="/assessments" element={<AssessmentsPage toast={toast} />} />
-            <Route path="/assessments/new" element={<RequireAuth roles={ASSESSMENT_WRITER_ROLES}><AssessmentEditorPage toast={toast} creatingNew /></RequireAuth>} />
-            <Route path="/assessments/:assessmentId/preview" element={<AssessmentPreviewPage />} />
-            <Route path="/assessments/:assessmentId" element={<AssessmentEditorPage toast={toast} />} />
-            <Route path="/candidates" element={<CandidatesPage toast={toast} />} />
-            <Route path="/candidates/:candidateId" element={<CandidatesPage toast={toast} />} />
-            <Route path="/invitations" element={<InvitationsPage toast={toast} />} />
-            <Route path="/evaluations" element={<RequireAuth roles={REVIEWER_ROLES}><EvaluationCenterPage toast={toast} /></RequireAuth>} />
-            <Route path="/reports" element={<RequireAuth roles={REVIEWER_ROLES}><EvaluationCenterPage toast={toast} reports /></RequireAuth>} />
-            <Route path="/reports/:applicationId" element={<RequireAuth roles={REVIEWER_ROLES}><ReportPage toast={toast} /></RequireAuth>} />
-            <Route path="/comparison" element={<RequireAuth roles={REVIEWER_ROLES}><ComparisonPage toast={toast} /></RequireAuth>} />
-            <Route path="/analytics" element={<RequireAuth roles={REVIEWER_ROLES}><AnalyticsPage toast={toast} /></RequireAuth>} />
-            <Route path="/skill-insights" element={<RequireAuth roles={REVIEWER_ROLES}><SkillInsightsPage /></RequireAuth>} />
-            <Route path="/team" element={<RequireAuth roles={["owner", "admin"]}><ManagementPages toast={toast}/></RequireAuth>} />
-            <Route path="/activity" element={<RequireAuth roles={["owner", "admin"]}><ManagementPages toast={toast}/></RequireAuth>} />
-            <Route path="/settings" element={<RequireAuth><ManagementPages toast={toast}/></RequireAuth>} />
-            <Route path="*" element={<ManagementPages toast={toast} />} />
->>>>>>> b1dc2fe03d4fd0d1a7a142410de2d588a150709c
+            <Route path="/jobs" element={lazyPage(JobsPage, { toast })} />
+            <Route path="/jobs/new" element={<RequireAuth roles={JOB_WRITER_ROLES}>{lazyPage(JobFormPage, { toast })}</RequireAuth>} />
+            <Route path="/jobs/:jobId/edit" element={<RequireAuth roles={JOB_WRITER_ROLES}>{lazyPage(JobFormPage, { toast })}</RequireAuth>} />
+            <Route path="/jobs/:jobId" element={lazyPage(JobDetailPage, { toast })} />
+            <Route path="/assessments" element={lazyPage(AssessmentsPage, { toast })} />
+            <Route path="/assessments/new" element={<RequireAuth roles={ASSESSMENT_WRITER_ROLES}>{lazyPage(AssessmentEditorPage, { toast, creatingNew: true })}</RequireAuth>} />
+            <Route path="/assessments/:assessmentId/preview" element={lazyPage(AssessmentPreviewPage)} />
+            <Route path="/assessments/:assessmentId" element={lazyPage(AssessmentEditorPage, { toast })} />
+            <Route path="/candidates" element={lazyPage(CandidatesPage, { toast })} />
+            <Route path="/candidates/:candidateId" element={lazyPage(CandidatesPage, { toast })} />
+            <Route path="/invitations" element={lazyPage(InvitationsPage, { toast })} />
+            <Route path="/evaluations" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(EvaluationCenterPage, { toast })}</RequireAuth>} />
+            <Route path="/reports" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(EvaluationCenterPage, { toast, reports: true })}</RequireAuth>} />
+            <Route path="/reports/:applicationId" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(ReportPage, { toast })}</RequireAuth>} />
+            <Route path="/comparison" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(ComparisonPage, { toast })}</RequireAuth>} />
+            <Route path="/analytics" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(AnalyticsPage, { toast })}</RequireAuth>} />
+            <Route path="/skill-insights" element={<RequireAuth roles={REVIEWER_ROLES}>{lazyPage(SkillInsightsPage)}</RequireAuth>} />
+            <Route path="/team" element={<RequireAuth roles={["owner", "admin"]}>{lazyPage(ManagementPages, { toast })}</RequireAuth>} />
+            <Route path="/activity" element={<RequireAuth roles={["owner", "admin"]}>{lazyPage(ManagementPages, { toast })}</RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth>{lazyPage(ManagementPages, { toast })}</RequireAuth>} />
+            <Route path="*" element={lazyPage(ManagementPages, { toast })} />
           </Routes>
         </div>
       </main>
