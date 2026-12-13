@@ -33,8 +33,6 @@ import ReportPage from "../features/evaluations/ReportPage";
 import ComparisonPage from "../features/comparison/ComparisonPage";
 import AnalyticsPage from "../features/analytics/AnalyticsPage";
 import SkillInsightsPage from "../features/analytics/SkillInsightsPage";
-import RequireAuth from "../features/auth/RequireAuth";
-import JoinTeamPage from "../features/team/JoinTeamPage";
 import NotificationPopover from "../features/notifications/NotificationPopover";
 import useNotifications from "../features/notifications/useNotifications";
 import { notificationLabel } from "../features/notifications/notificationsApi";
@@ -92,13 +90,10 @@ function useIdentity() {
 }
 
 function Sidebar({ open, collapsed, closeMobile }) {
-  const { orgName, personName, roleLabel } = useIdentity();
+  const { orgName, personName, roleLabel, role } = useIdentity();
   const dashboard = useDashboard();
   const awaiting = dashboard.data?.kpis.awaiting ?? 0;
   const navigate = useNavigate();
-function Sidebar({ open, collapsed, closeMobile, toast }) {
-  const { orgName, personName, roleLabel, role } = useIdentity();
-  const awaiting = useDashboard().data?.kpis.awaiting ?? 0;
   const visibleNavigation = navigation.map(group => ({
     ...group,
     items: group.items.filter(item => !["/team", "/activity"].includes(item.path) || ["owner", "admin"].includes(role)),
@@ -149,7 +144,6 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const location = useLocation();
   const title = pageTitles[location.pathname] || (location.pathname.startsWith("/reports/") ? "Performance Reports" : "Dashboard");
-  const title = pageTitles[location.pathname] || "Dashboard";
   const notifications = useNotifications(session?.user?.id, item => {
     toast(`New notification: ${item.title || notificationLabel(item.type)}`);
   });
@@ -302,8 +296,6 @@ export default function App() {
             <Route path="/legal/*" element={<LegalPageNotFound />} />
             <Route path="/candidate/*" element={<CandidateLayout />} />
             <Route path="/*" element={<CompanyRouter />} />
-            <Route path="/join/:token" element={<JoinTeamPage/>}/>
-            <Route path="*" element={<Shell />} />
           </Routes>
         </DashboardProvider>
       </AuthProvider>
