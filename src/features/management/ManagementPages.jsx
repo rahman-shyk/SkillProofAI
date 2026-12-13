@@ -2,11 +2,10 @@ import { useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
   Plus, Search, Download, Sparkles, Copy, RotateCcw, MoreHorizontal,
-  Users, ClipboardCheck, Clock3,
   SlidersHorizontal, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { candidates, assessments, invitations } from "../../data/mockData";
+import { candidates, invitations } from "../../data/mockData";
 import { useAuth } from "../auth/authContext";
 
 const titles = {
@@ -34,10 +33,6 @@ function Header({ page, toast }) {
 
 function SearchFilter({ placeholder = "Search...", toast }) {
   return <div className="toolbar"><label className="search-input"><Search size={16}/><input placeholder={placeholder}/></label><button className="filter-button" onClick={() => toast("Filters opened")}><SlidersHorizontal size={16}/>Filters</button></div>;
-}
-
-function Assessments({ toast }) {
-  return <><SearchFilter placeholder="Search assessments..." toast={toast}/><div className="assessment-grid">{assessments.map(a => <article className="assessment-card" key={a.title}><div className={`assessment-art ${a.tone}`}><ClipboardCheck size={22}/><span>{a.tasks} tasks</span></div><div className="assessment-body"><div className="assessment-title"><div><h3>{a.title}</h3><p>{a.job}</p></div><button className="table-menu" onClick={() => toast(`Actions opened for ${a.title}`)}><MoreHorizontal size={16}/></button></div><div className="skill-list">{a.skills.map(s => <span key={s}>{s}</span>)}</div><div className="assessment-meta"><span><Clock3 size={14}/>{a.duration}</span><span><Users size={14}/>{a.assigned} assigned</span></div><div className="completion-label"><span>Completion</span><strong>{a.completion}%</strong></div><div className="completion-track"><i style={{width:`${a.completion}%`}}/></div><div className="assessment-footer"><span className={`status ${a.status === "Published" ? "status-green" : "status-orange"}`}>{a.status}</span><small>Updated {a.updated}</small></div></div></article>)}</div></>;
 }
 
 function Candidates({ toast }) {
@@ -129,9 +124,8 @@ function Settings({ toast }) {
 
 export default function ManagementPages({ toast }) {
   const { pathname }=useLocation();
-  const collectionPage=["/assessments","/candidates","/invitations"].includes(pathname);
+  const collectionPage=["/candidates","/invitations"].includes(pathname);
   return <><Header page={pathname} toast={toast}/>
-    {pathname === "/assessments" && <Assessments toast={toast}/>}
     {pathname === "/candidates" && <Candidates toast={toast}/>}
     {pathname === "/invitations" && <Invitations toast={toast}/>}
     {!collectionPage && <EvaluationPages toast={toast} page={pathname}/>}

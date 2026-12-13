@@ -21,6 +21,9 @@ import ManagementPages from "../features/management/ManagementPages";
 import JobsPage from "../features/jobs/JobsPage";
 import JobFormPage from "../features/jobs/JobFormPage";
 import JobDetailPage from "../features/jobs/JobDetailPage";
+import AssessmentsPage from "../features/assessments/AssessmentsPage";
+import AssessmentEditorPage from "../features/assessments/AssessmentEditorPage";
+import AssessmentPreviewPage from "../features/assessments/AssessmentPreviewPage";
 import "./app.css";
 import "./theme.css";
 
@@ -52,6 +55,7 @@ const pageTitles = Object.fromEntries(navigation.flatMap(group => group.items.ma
 
 const ROLE_LABEL = { owner: "Owner", admin: "Admin", recruiter: "Recruiter", hiring_manager: "Hiring Manager", technical_reviewer: "Technical Reviewer" };
 const JOB_WRITER_ROLES = ["owner", "admin", "recruiter"];
+const ASSESSMENT_WRITER_ROLES = ["owner", "admin", "recruiter"];
 const initialsOf = name => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("");
 
 function useIdentity() {
@@ -215,6 +219,10 @@ function Shell() {
             <Route path="/jobs/new" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
             <Route path="/jobs/:jobId/edit" element={<RequireAuth roles={JOB_WRITER_ROLES}><JobFormPage toast={toast} /></RequireAuth>} />
             <Route path="/jobs/:jobId" element={<JobDetailPage toast={toast} />} />
+            <Route path="/assessments" element={<AssessmentsPage toast={toast} />} />
+            <Route path="/assessments/new" element={<RequireAuth roles={ASSESSMENT_WRITER_ROLES}><AssessmentEditorPage toast={toast} creatingNew /></RequireAuth>} />
+            <Route path="/assessments/:assessmentId/preview" element={<AssessmentPreviewPage />} />
+            <Route path="/assessments/:assessmentId" element={<AssessmentEditorPage toast={toast} />} />
             <Route path="*" element={<ManagementPages toast={toast} />} />
           </Routes>
         </div>

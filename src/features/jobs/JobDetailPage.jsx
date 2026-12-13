@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/authContext";
+import GenerateAssessmentModal from "../assessments/GenerateAssessmentModal";
 import { getJob, getJobAssessments, getJobPipeline, setJobStatus } from "./jobsApi";
 
 const WRITERS = ["owner", "admin", "recruiter"];
@@ -26,6 +27,7 @@ export default function JobDetailPage({ toast }) {
   const [loadResult, setLoadResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [generatorOpen, setGeneratorOpen] = useState(false);
   const requestKey = `${jobId}:${reload}`;
   const current = loadResult?.key === requestKey ? loadResult : null;
 
@@ -109,7 +111,7 @@ export default function JobDetailPage({ toast }) {
     {tab === "assessments" && <section className="d-card job-assessments">
       <div className="job-section-heading"><div><h2>Assessments</h2><p>Assessments attached to this job.</p></div>
         {canWrite && <div className="header-actions">
-          <button className="secondary-button" disabled title="Coming soon">Generate with AI</button>
+          <button className="secondary-button" onClick={() => setGeneratorOpen(true)}>Generate with AI</button>
           <button className="primary-button" onClick={() => navigate(`/assessments/new?jobId=${job.id}`)}>Create manually</button>
         </div>}
       </div>
@@ -132,5 +134,6 @@ export default function JobDetailPage({ toast }) {
           </Link>)}</div> : <p className="d-empty">No applications for this job yet.</p>}
       </section>
     </div>}
+    {generatorOpen && <GenerateAssessmentModal job={job} close={() => setGeneratorOpen(false)} toast={toast} />}
   </div>;
 }

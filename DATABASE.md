@@ -1,6 +1,6 @@
 # SkillProof AI — Database design
 
-PostgreSQL 15+ on Supabase. 32 tables, 7 migrations in `supabase/migrations/`, run in order:
+PostgreSQL 15+ on Supabase. 32 tables, 8 migrations in `supabase/migrations/`, run in order:
 
 | File | Contents |
 |---|---|
@@ -11,6 +11,7 @@ PostgreSQL 15+ on Supabase. 32 tables, 7 migrations in `supabase/migrations/`, r
 | `006_evaluation_and_feedback_rpcs.sql` | `record_evaluation()` (atomic evaluation write, service role only), `my_released_feedback()`, `expire_overdue_invitations()` |
 | `007_application_decisions.sql` | `set_application_stage()` so reviewers can record decisions without write access to the whole application |
 | `005_dashboard_support.sql` | adds `evaluation_id` and `years_experience` to `v_application_overview` for the dashboard |
+| `008_ai_runs_service_updates.sql` | allows the Edge Function service role to finalize its AI run audit row |
 
 **Run:** Supabase CLI (`supabase db push`) or paste each file into the SQL Editor in order.
 This replaces the starter `schema.sql` from `setup-skillproof.sh`; use a fresh project or drop the old tables first.
