@@ -33,4 +33,43 @@ button{cursor:pointer}
 @media(max-width:1180px){.six-stats{grid-template-columns:repeat(3,1fr)}.skill-overview{grid-template-columns:repeat(3,1fr)}.comparison-grid{grid-template-columns:repeat(3,1fr)}.add-candidate{grid-column:1/-1;height:72px}}
 @media(max-width:960px){.topbar{grid-template-columns:1fr 300px 1fr}.dashboard-bottom,.bottom-grid,.content-grid,.analytics-grid{grid-template-columns:1fr}.assessment-grid{grid-template-columns:repeat(2,1fr)}.mini-stats{grid-template-columns:repeat(3,1fr)}.report-stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);width:248px}.sidebar-open{transform:translateX(0)}.sidebar-collapsed{width:248px}.sidebar-collapsed .brand-copy,.sidebar-collapsed .nav-section-title,.sidebar-collapsed .nav-item span,.sidebar-collapsed .nav-count,.sidebar-collapsed .profile-copy,.sidebar-collapsed .sidebar-profile>svg{display:initial}.sidebar-collapsed .nav-item{justify-content:flex-start}.sidebar-collapsed .sidebar-profile{justify-content:flex-start}.mobile-overlay{display:block;position:fixed;z-index:25;inset:0;border:0;background:#14233f66}.mobile-close{display:grid;margin-left:auto}.main-area,.is-collapsed .main-area{margin-left:0}.desktop-collapse{display:none}.mobile-menu{display:grid}.topbar{height:60px;padding:0 14px;grid-template-columns:1fr auto}.breadcrumb span,.breadcrumb b{display:none}.global-search{position:absolute;left:14px;right:14px;top:68px;display:none}.topbar-actions>button:first-child{display:none}.topbar-actions{gap:2px}.page-content{padding:20px 14px}.page-header{align-items:flex-start}.page-header h1{font-size:22px}.header-actions .secondary-button{display:none}.six-stats{grid-template-columns:repeat(2,1fr)}.stat-card{height:104px;padding:13px}.stat-value{font-size:20px}.analytics-grid,.dashboard-bottom,.bottom-grid,.content-grid{gap:12px}.chart-wrap{height:190px}.pipeline-row{grid-template-columns:78px 1fr 24px}.assessment-grid,.comparison-grid,.skill-overview{grid-template-columns:1fr}.mini-stats,.report-stats{grid-template-columns:repeat(2,1fr)}.settings-layout{grid-template-columns:1fr}.settings-nav{display:flex;overflow-x:auto}.settings-nav button{width:auto;flex:none;padding:0 12px}.form-grid{grid-template-columns:1fr}.toolbar{height:auto}.search-input{width:65%}.popover.notifications{right:-40px;width:min(310px,calc(100vw - 28px))}.profile-menu{right:0}.comparison-grid{gap:10px}.candidate-compare{height:180px}.add-candidate{height:64px}}
+
+.team-panel{margin-bottom:16px;padding:18px}
+.team-panel .panel-heading{align-items:center}
+.team-panel .candidate-cell{min-width:170px}
+.team-panel .candidate-cell>small{margin-left:4px;color:#929bad;font-size:8px}
+.team-panel select{min-width:145px;height:32px;border:1px solid #e3e8f0;border-radius:7px;padding:0 8px;background:#fff;color:#354258;font-size:10px}
+.team-row-link{display:flex;flex-direction:column;gap:4px;max-width:320px;margin-top:8px;color:#7e899b;font-size:9px}
+.team-row-link input{height:30px;max-width:100%;border:1px solid #e3e8f0;border-radius:6px;padding:0 7px;font-size:9px}
+.role-guide{margin-bottom:16px}
+.role-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.role-guide-grid section{padding:13px;border-radius:9px;background:#f8f9fc}
+.role-guide-grid strong{font-size:11px;color:#354258}
+.role-guide-grid p{margin:5px 0 0;color:#7e899b;font-size:10px;line-height:1.5}
+.team-modal{width:min(480px,calc(100% - 28px));height:max-content;margin:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.team-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.team-modal-heading h2{margin:0;font:700 17px "Plus Jakarta Sans",sans-serif}
+.team-modal-heading p,.team-invite-result p{margin:5px 0 0;color:#7e899b;font-size:11px;line-height:1.5}
+.team-modal>label{display:flex;flex-direction:column;gap:6px;color:#354258;font-size:11px;font-weight:700}
+.team-modal input,.team-modal select{height:40px;border:1px solid #e3e8f0;border-radius:8px;padding:0 10px;background:#fff;color:#354258;font-size:12px}
+.team-modal-actions{display:flex;justify-content:flex-end;gap:8px}
+.team-invite-result{display:flex;flex-direction:column;gap:12px}
+.team-invite-result .primary-button{align-self:flex-end}
+.activity-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;padding:14px}
+.activity-filters label{display:flex;flex-direction:column;gap:6px;color:#69758a;font-size:10px;font-weight:700}
+.activity-filters select,.activity-filters input{height:36px;min-width:0;border:1px solid #e3e8f0;border-radius:7px;padding:0 8px;background:#fff;color:#354258;font-size:10px}
+.activity-chips{display:flex;flex-wrap:wrap;gap:4px}
+.activity-chips .chip{height:21px;padding:0 7px;background:#f0edff;color:#6554b6;font-size:8px}
+.activity-record-link{display:inline-flex;align-items:center;gap:5px;color:#315fea;text-decoration:none;font-size:10px;font-weight:700}
+.activity-log-panel{padding:8px 14px}
+.activity-log-panel .pagination button{width:auto;padding:0 10px}
+.notification-count{margin-left:4px;padding:2px 6px;border-radius:10px;background:#edf3ff;color:#315fea;font-size:9px}
+.notification-empty,.notification-error{padding:18px 10px;text-align:center;color:#8994a8;font-size:10px}
+.notification-error{color:#b43e3e}
+.access-denied{max-width:560px;margin:50px auto;padding:24px}
+.access-denied h2{margin:0;font:700 18px "Plus Jakarta Sans",sans-serif}
+.access-denied p{color:#7e899b;font-size:12px}
+.portal-loading{padding:60px;text-align:center;color:#69758a}
+.team-modal .d-banner{margin:0;border-radius:8px}
+@media(max-width:700px){.role-guide-grid,.activity-filters{grid-template-columns:1fr}.team-modal{padding:18px}.team-panel{padding:12px}.activity-log-panel{padding:6px}.activity-filters{gap:9px}}
 @media(max-width:380px){.six-stats,.mini-stats,.report-stats{grid-template-columns:1fr}.page-header{flex-direction:column}.header-actions{width:100%}.header-actions .primary-button{width:100%}.topbar-actions .popover-anchor:first-of-type{display:none}.candidate-compare{height:175px}}

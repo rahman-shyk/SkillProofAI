@@ -1,17 +1,20 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "./authContext";
 
 export default function Login() {
   const { configured, session, signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState("signin");
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get("next");
+  const [mode, setMode] = useState(searchParams.get("mode") === "signup" ? "signup" : "signin");
   const [form, setForm] = useState({ fullName: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const set = key => event => setForm({ ...form, [key]: event.target.value });
 
-  if (session) return <Navigate to="/" replace />;
+  const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  if (session) return <Navigate to={destination} replace />;
 
   async function submit(event) {
     event.preventDefault();
@@ -19,11 +22,11 @@ export default function Login() {
     try {
       if (mode === "signin") {
         await signIn(form.email, form.password);
-        navigate("/");
+        navigate(destination, { replace: true });
       } else {
         const needsConfirm = await signUp(form);
         if (needsConfirm) setMessage({ ok: true, text: "Check your inbox to confirm your email, then sign in." });
-        else navigate("/");
+        else navigate(destination, { replace: true });
       }
     } catch (error) {
       setMessage({ ok: false, text: error.message });

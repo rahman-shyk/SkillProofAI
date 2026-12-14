@@ -13,6 +13,11 @@ import { useAuth } from "../features/auth/authContext";
 import { DashboardProvider } from "../features/dashboard/DashboardData";
 import { useDashboard } from "../features/dashboard/dashboardContext";
 import ManagementPages from "../features/management/ManagementPages";
+import RequireAuth from "../features/auth/RequireAuth";
+import JoinTeamPage from "../features/team/JoinTeamPage";
+import NotificationPopover from "../features/notifications/NotificationPopover";
+import useNotifications from "../features/notifications/useNotifications";
+import { notificationLabel } from "../features/notifications/notificationsApi";
 import "./app.css";
 import "./theme.css";
 
@@ -49,6 +54,7 @@ function useIdentity() {
   const { session, profile, org, role } = useAuth();
   return {
     session,
+    role,
     orgName: org?.name ?? "TechNova Solutions",
     personName: profile?.full_name ?? (session ? "Account" : "John Doe"),
     personEmail: profile?.email ?? session?.user?.email ?? "john@technova.com",
@@ -57,8 +63,12 @@ function useIdentity() {
 }
 
 function Sidebar({ open, collapsed, closeMobile, toast }) {
-  const { orgName, personName, roleLabel } = useIdentity();
+  const { orgName, personName, roleLabel, role } = useIdentity();
   const awaiting = useDashboard().data?.kpis.awaiting ?? 0;
+  const visibleNavigation = navigation.map(group => ({
+    ...group,
+    items: group.items.filter(item => !["/team", "/activity"].includes(item.path) || ["owner", "admin"].includes(role)),
+  })).filter(group => group.items.length > 0);
   return (
     <>
       {open && <button className="mobile-overlay" onClick={closeMobile} aria-label="Close navigation" />}
@@ -69,7 +79,7 @@ function Sidebar({ open, collapsed, closeMobile, toast }) {
           <button className="icon-button mobile-close" onClick={closeMobile}><X size={19} /></button>
         </div>
         <nav className="nav-scroll">
-          {navigation.map(group => (
+          {visibleNavigation.map(group => (
             <div className="nav-group" key={group.section}>
               <div className="nav-section-title">{group.section}</div>
               {group.items.map(({ label, path, icon: Icon, count }) => (
@@ -101,6 +111,9 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const location = useLocation();
   const title = pageTitles[location.pathname] || "Dashboard";
+  const notifications = useNotifications(session?.user?.id, item => {
+    toast(`New notification: ${item.title || notificationLabel(item.type)}`);
+  });
 
   useEffect(() => {
     const handler = event => {
@@ -130,20 +143,10 @@ function Topbar({ setMobileOpen, collapsed, setCollapsed, toast }) {
         <div className="topbar-actions">
           <button className="icon-button" title="Help" onClick={() => action("Opening the help center")}><HelpCircle size={19} /></button>
           <div className="popover-anchor">
-            <button className={`icon-button notification-button ${notificationsOpen ? "pressed" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }}>
-              <Bell size={19} /><i />
+            <button className={`icon-button notification-button ${notificationsOpen ? "pressed" : ""}`} aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }}>
+              <Bell size={19} />{notifications.unreadCount > 0 && <i />}
             </button>
-            {notificationsOpen && (
-              <div className="popover notifications">
-                <div className="popover-heading"><strong>Notifications</strong><button onClick={() => action("All notifications marked as read")}>Mark all read</button></div>
-                {[
-                  ["New candidate application", "Ayesha Khan applied for Junior React Developer", "12 min"],
-                  ["Assessment completed", "Hamza Ahmed submitted Frontend Practical", "1 hr"],
-                  ["Evaluation pending", "4 candidate reports need your review", "3 hr"],
-                  ["Team invitation accepted", "Mariam Noor joined the workspace", "Yesterday"],
-                ].map((n, i) => <button className={`notice ${i < 3 ? "unread" : ""}`} key={n[0]} onClick={() => action(n[0])}><span className="notice-dot" /><div><strong>{n[0]}</strong><p>{n[1]}</p><small>{n[2]} ago</small></div></button>)}
-              </div>
-            )}
+            <NotificationPopover open={notificationsOpen} onClose={() => setNotificationsOpen(false)} toast={toast} {...notifications}/>
           </div>
           <div className="popover-anchor">
             <button className="top-profile" onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false); }}>
@@ -198,6 +201,9 @@ function Shell() {
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard toast={toast} />} />
+            <Route path="/team" element={<RequireAuth roles={["owner", "admin"]}><ManagementPages toast={toast}/></RequireAuth>} />
+            <Route path="/activity" element={<RequireAuth roles={["owner", "admin"]}><ManagementPages toast={toast}/></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><ManagementPages toast={toast}/></RequireAuth>} />
             <Route path="*" element={<ManagementPages toast={toast} />} />
           </Routes>
         </div>
@@ -214,6 +220,7 @@ export default function App() {
         <DashboardProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/join/:token" element={<JoinTeamPage/>}/>
             <Route path="*" element={<Shell />} />
           </Routes>
         </DashboardProvider>

@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { candidates, jobs, assessments, invitations } from "../../data/mockData";
+import TeamPage from "../team/TeamPage";
+import ActivityPage from "../activity/ActivityPage";
+import SettingsPage from "../settings/SettingsPage";
 
 const titles = {
   "/jobs": ["Job Positions", "Manage your open positions and track candidate applications.", "Create Job"],
@@ -25,6 +28,7 @@ const titles = {
 
 function Header({ page, toast }) {
   const [title, subtitle, action] = titles[page] || ["Dashboard", "Explore your workspace.", "Create"];
+  if (["/team", "/activity", "/settings"].includes(page)) return null;
   return <section className="page-header"><div><p className="eyebrow">TECHNOVA SOLUTIONS</p><h1>{title}</h1><p>{subtitle}</p></div><div className="header-actions">
     {["/reports","/analytics","/skill-insights","/activity"].includes(page) && <button className="secondary-button" onClick={() => toast("Report export prepared")}><Download size={16}/>Export</button>}
     <button className="primary-button" onClick={() => toast(`${action} opened`)}>{["/team","/invitations","/candidates","/jobs","/assessments"].includes(page) ? <Plus size={17}/> : <Sparkles size={17}/>} {action}</button>
@@ -59,9 +63,9 @@ function EvaluationPages({ toast, page }) {
   if (page === "/comparison") return <Comparison toast={toast}/>;
   if (page === "/analytics") return <Analytics toast={toast}/>;
   if (page === "/skill-insights") return <SkillInsights toast={toast}/>;
-  if (page === "/team") return <Team toast={toast}/>;
-  if (page === "/activity") return <Activity toast={toast}/>;
-  if (page === "/settings") return <Settings toast={toast}/>;
+  if (page === "/team") return <TeamPage toast={toast}/>;
+  if (page === "/activity") return <ActivityPage/>;
+  if (page === "/settings") return <SettingsPage toast={toast}/>;
   return <><section className="mini-stats">{[["Pending","8"],["Processing","5"],["Completed","184"],["Failed","2"]].map(([l,v])=><article key={l}><span>{l}</span><strong>{v}</strong></article>)}</section><SearchFilter placeholder="Search evaluations..." toast={toast}/><article className="panel"><div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Position</th><th>Assessment</th><th>Submitted</th><th>Status</th><th>Score</th><th>Action</th></tr></thead><tbody>{candidates.map(c=><tr key={c.name}><td><div className="candidate-cell"><span className="avatar">{c.initials}</span><strong>{c.name}</strong></div></td><td>{c.role}</td><td>React Fundamentals</td><td>{c.date}</td><td><span className={`status ${c.status==="Completed"?"status-green":"status-orange"}`}>{c.status}</span></td><td><strong className="score">{c.score}%</strong></td><td><button className="review-button" onClick={()=>toast(`Review opened for ${c.name}`)}>Review</button></td></tr>)}</tbody></table></div></article></>;
 }
 
@@ -81,21 +85,6 @@ function Analytics() {
 
 function SkillInsights() {
   return <><section className="skill-overview">{[["React","92 candidates","88 avg."],["JavaScript","184 candidates","82 avg."],["CSS","156 candidates","79 avg."],["TypeScript","118 candidates","76 avg."],["Node.js","96 candidates","71 avg."]].map(([name,count,score],i)=><article key={name}><div><span className={`skill-rank rank-${i}`}>{i+1}</span><div><h3>{name}</h3><p>{count}</p></div></div><strong>{score}</strong></article>)}</section><section className="analytics-grid"><article className="panel"><div className="panel-heading"><h2>Strongest technical areas</h2></div><div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart layout="vertical" data={[{skill:"React",score:88},{skill:"JavaScript",score:82},{skill:"CSS",score:79},{skill:"TypeScript",score:76},{skill:"Node.js",score:71}]}><XAxis type="number" hide/><YAxis dataKey="skill" type="category" axisLine={false} tickLine={false} width={70}/><Tooltip/><Bar dataKey="score" fill="#315fea" radius={[0,5,5,0]}/></BarChart></ResponsiveContainer></div></article><article className="panel"><div className="panel-heading"><h2>Skill gaps</h2></div><div className="skill-gaps">{[["Testing","Low proficiency","32%"],["System design","Needs improvement","41%"],["SQL","Needs improvement","48%"]].map(([skill,status,value])=><div key={skill}><span>{skill}</span><strong>{status}</strong><b>{value}</b></div>)}</div></article></section></>;
-}
-
-function Team({ toast }) {
-  const members=[["John Doe","john@technova.com","Admin","Owner","Today","Active","JD"],["Mariam Noor","mariam@technova.com","Hiring Manager","All jobs","Dec 8","Active","MN"],["Sara Khan","sara@technova.com","Recruiter","Recruitment","Dec 3","Active","SK"],["Ali Raza","ali@technova.com","Reviewer","Evaluations","Dec 1","Pending","AR"]];
-  return <><section className="mini-stats"><article><span>Total members</span><strong>12</strong></article><article><span>Active members</span><strong>10</strong></article><article><span>Pending invitations</span><strong>2</strong></article></section><article className="panel"><div className="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Permissions</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>{members.map(m=><tr key={m[0]}><td><div className="candidate-cell"><span className="avatar">{m[6]}</span><strong>{m[0]}</strong></div></td><td>{m[1]}</td><td>{m[2]}</td><td>{m[3]}</td><td>{m[4]}</td><td><span className={`status ${m[5]==="Active"?"status-green":"status-orange"}`}>{m[5]}</span></td><td><button className="table-menu" onClick={()=>toast(`Actions opened for ${m[0]}`)}><MoreHorizontal size={16}/></button></td></tr>)}</tbody></table></div></article></>;
-}
-
-function Activity({ toast }) {
-  const items=[["John Doe","published a new job","Junior React Developer","Today, 10:42 AM"],["Mariam Noor","shortlisted a candidate","Ayesha Khan","Today, 9:18 AM"],["System","completed AI evaluation","Hamza Ahmed","Yesterday, 5:26 PM"],["John Doe","sent assessment invitations","Frontend Practical","Yesterday, 3:14 PM"]];
-  return <><SearchFilter placeholder="Search activity..." toast={toast}/><article className="panel activity-page"><div className="timeline">{items.map((a,i)=><div className="timeline-item" key={a[0]+i}><span className="timeline-dot"/><div className="timeline-content"><p><strong>{a[0]}</strong> {a[1]} <button onClick={()=>toast(`${a[2]} opened`)}>{a[2]}</button></p><small>{a[3]}</small></div></div>)}</div></article></>;
-}
-
-function Settings({ toast }) {
-  const [tab,setTab]=useState("General");
-  return <><div className="settings-layout"><aside className="settings-nav">{["General","Profile","Workspace","Notifications","Security","AI Preferences","Billing"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</aside><article className="panel settings-panel"><h2>{tab}</h2><p>Manage your {tab.toLowerCase()} preferences.</p><div className="form-grid"><label>Display name<input defaultValue="John Doe"/></label><label>Email address<input defaultValue="john@technova.com"/></label><label>Time zone<select defaultValue="GMT-8"><option>GMT-8 · Pacific Time</option><option>GMT · London</option><option>GMT+5 · Pakistan</option></select></label><label>Language<select defaultValue="English"><option>English</option><option>Urdu</option></select></label></div><button className="primary-button" onClick={()=>toast(`${tab} settings saved`)}>Save changes</button></article></div></>;
 }
 
 export default function ManagementPages({ toast }) {

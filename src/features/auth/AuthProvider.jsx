@@ -58,6 +58,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(() => supabase.auth.signOut(), []);
+  const refreshAccount = useCallback(() => setReload(value => value + 1), []);
 
   const createOrganization = useCallback(async name => {
     const base = slugify(name);
@@ -72,8 +73,8 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     configured: Boolean(supabase), session, loading, profile: current.profile, org: current.org, role: current.role,
-    signIn, signUp, signOut, createOrganization,
-  }), [session, loading, current.profile, current.org, current.role, signIn, signUp, signOut, createOrganization]);
+    signIn, signUp, signOut, createOrganization, refreshAccount,
+  }), [session, loading, current.profile, current.org, current.role, signIn, signUp, signOut, createOrganization, refreshAccount]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
