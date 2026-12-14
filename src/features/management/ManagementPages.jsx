@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useLocation } from "react-router-dom";
 import { lazy, Suspense, useState } from "react";
 import {
@@ -84,15 +85,25 @@ function Settings({ toast }) {
   const [tab,setTab]=useState("General");
   return <><div className="settings-layout"><aside className="settings-nav">{["General","Profile","Workspace","Notifications","Security","AI Preferences","Billing"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</aside><article className="panel settings-panel"><h2>{tab}</h2><p>Manage your {tab.toLowerCase()} preferences.</p><div className="form-grid"><label>Display name<input defaultValue="John Doe"/></label><label>Email address<input defaultValue="john@technova.com"/></label><label>Time zone<select defaultValue="GMT-8"><option>GMT-8 · Pacific Time</option><option>GMT · London</option><option>GMT+5 · Pakistan</option></select></label><label>Language<select defaultValue="English"><option>English</option><option>Urdu</option></select></label></div><button className="primary-button" onClick={()=>toast(`${tab} settings saved`)}>Save changes</button></article></div></>;
 }
+=======
+import { Link, useLocation } from "react-router-dom";
+import ActivityPage from "../activity/ActivityPage";
+import SettingsPage from "../settings/SettingsPage";
+import TeamPage from "../team/TeamPage";
+>>>>>>> b1dc2fe03d4fd0d1a7a142410de2d588a150709c
 
 export default function ManagementPages({ toast }) {
-  const { pathname }=useLocation();
-  const jobsPage=["/jobs","/assessments","/candidates","/invitations"].includes(pathname);
-  return <><Header page={pathname} toast={toast}/>
-    {pathname === "/jobs" && <Jobs toast={toast}/>}
-    {pathname === "/assessments" && <Assessments toast={toast}/>}
-    {pathname === "/candidates" && <Candidates toast={toast}/>}
-    {pathname === "/invitations" && <Invitations toast={toast}/>}
-    {!jobsPage && <EvaluationPages toast={toast} page={pathname}/>}
-  </>;
+  const { pathname } = useLocation();
+
+  if (pathname === "/team") return <TeamPage toast={toast} />;
+  if (pathname === "/activity") return <ActivityPage />;
+  if (pathname === "/settings") return <SettingsPage toast={toast} />;
+
+  return (
+    <section className="d-empty">
+      <h1>Page not found</h1>
+      <p>The page you’re looking for doesn’t exist.</p>
+      <Link className="text-button" to="/">Back to dashboard</Link>
+    </section>
+  );
 }
