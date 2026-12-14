@@ -1,0 +1,7 @@
+import { Plus } from "lucide-react";
+import { candidates } from "../../data/mockData";
+
+export default function ComparisonPage({ toast }) {
+  const compare = [candidates[0], candidates[1], candidates[2]];
+  return <><section className="comparison-grid">{compare.map((candidate,index)=><article className="candidate-compare" key={candidate.name}><div className={`candidate-band band-${index}`}><span className="avatar">{candidate.initials}</span><button onClick={()=>toast(`${candidate.name} removed`)}>×</button></div><h3>{candidate.name}</h3><p>{candidate.role}</p><strong className="compare-score">{candidate.score}%</strong><small>Overall score</small></article>)}<button className="add-candidate" onClick={()=>toast("Candidate search opened")}><Plus size={20}/>Add candidate</button></section><article className="panel"><div className="panel-heading"><h2>Technical skill comparison</h2></div><div className="table-wrap"><table><thead><tr><th>Skill</th>{compare.map(candidate=><th key={candidate.name}>{candidate.name}</th>)}</tr></thead><tbody>{["React","JavaScript","TypeScript","CSS","Testing"].map((skill,index)=><tr key={skill}><td><strong>{skill}</strong></td>{compare.map((candidate,candidateIndex)=><td key={candidate.name}><div className="mini-score"><span><i style={{width:`${Math.max(45,candidate.score-index*4-candidateIndex*2)}%`}}/></span><strong>{Math.max(45,candidate.score-index*4-candidateIndex*2)}%</strong></div></td>)}</tr>)}</tbody></table></div></article></>;
+}

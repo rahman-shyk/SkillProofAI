@@ -1,12 +1,17 @@
 import { useLocation } from "react-router-dom";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Plus, Search, Download, Sparkles, Copy, RotateCcw, MoreHorizontal,
   Users, ClipboardCheck, Clock3,
   SlidersHorizontal, ChevronLeft, ChevronRight
 } from "lucide-react";
-import { Area, AreaChart, BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { candidates, jobs, assessments, invitations } from "../../data/mockData";
+import PageSkeleton from "../../app/PageSkeleton";
+
+const Reports = lazy(() => import("./ReportsPage"));
+const Comparison = lazy(() => import("./ComparisonPage"));
+const Analytics = lazy(() => import("./AnalyticsPage"));
+const SkillInsights = lazy(() => import("./SkillInsightsPage"));
 
 const titles = {
   "/jobs": ["Job Positions", "Manage your open positions and track candidate applications.", "Create Job"],
@@ -55,32 +60,14 @@ function Invitations({ toast }) {
 }
 
 function EvaluationPages({ toast, page }) {
-  if (page === "/reports") return <Reports toast={toast}/>;
-  if (page === "/comparison") return <Comparison toast={toast}/>;
-  if (page === "/analytics") return <Analytics toast={toast}/>;
-  if (page === "/skill-insights") return <SkillInsights toast={toast}/>;
+  if (page === "/reports") return <Suspense fallback={<PageSkeleton/>}><Reports toast={toast}/></Suspense>;
+  if (page === "/comparison") return <Suspense fallback={<PageSkeleton/>}><Comparison toast={toast}/></Suspense>;
+  if (page === "/analytics") return <Suspense fallback={<PageSkeleton/>}><Analytics toast={toast}/></Suspense>;
+  if (page === "/skill-insights") return <Suspense fallback={<PageSkeleton/>}><SkillInsights toast={toast}/></Suspense>;
   if (page === "/team") return <Team toast={toast}/>;
   if (page === "/activity") return <Activity toast={toast}/>;
   if (page === "/settings") return <Settings toast={toast}/>;
   return <><section className="mini-stats">{[["Pending","8"],["Processing","5"],["Completed","184"],["Failed","2"]].map(([l,v])=><article key={l}><span>{l}</span><strong>{v}</strong></article>)}</section><SearchFilter placeholder="Search evaluations..." toast={toast}/><article className="panel"><div className="table-wrap"><table><thead><tr><th>Candidate</th><th>Position</th><th>Assessment</th><th>Submitted</th><th>Status</th><th>Score</th><th>Action</th></tr></thead><tbody>{candidates.map(c=><tr key={c.name}><td><div className="candidate-cell"><span className="avatar">{c.initials}</span><strong>{c.name}</strong></div></td><td>{c.role}</td><td>React Fundamentals</td><td>{c.date}</td><td><span className={`status ${c.status==="Completed"?"status-green":"status-orange"}`}>{c.status}</span></td><td><strong className="score">{c.score}%</strong></td><td><button className="review-button" onClick={()=>toast(`Review opened for ${c.name}`)}>Review</button></td></tr>)}</tbody></table></div></article></>;
-}
-
-function Reports({ toast }) {
-  return <><section className="report-stats"><article><span>Average score</span><strong>78.5%</strong><small className="positive">+4.2% vs last month</small></article><article><span>Highest score</span><strong>92%</strong><small>Ayesha Khan</small></article><article><span>Lowest score</span><strong>61%</strong><small>Usman Tariq</small></article><article><span>Completion rate</span><strong>74%</strong><small className="positive">+8.1% this month</small></article></section><section className="content-grid"><article className="panel"><div className="panel-heading"><div><h2>Skill performance</h2><p>Average score by technical skill</p></div></div><div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={[["React",88],["JavaScript",82],["TypeScript",76],["CSS",79],["Node.js",71],["SQL",68]].map(([skill,value])=>({skill,value}))}><CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="skill" axisLine={false} tickLine={false} tick={{fontSize:10}}/><YAxis axisLine={false} tickLine={false} tick={{fontSize:10}}/><Tooltip/><Bar dataKey="value" fill="#315fea" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></article><article className="report-card"><div className="report-profile"><span className="avatar">AK</span><div><h3>Ayesha Khan</h3><p>Junior React Developer</p></div><strong>92%</strong></div><h4>AI-generated feedback</h4><p>Strong understanding of React fundamentals, component design, state management, and responsive UI patterns.</p><div className="feedback-columns"><div><h5>Strengths</h5><span>React Hooks</span><span>State management</span><span>Clean code</span></div><div><h5>Improve</h5><span>Performance</span><span>Testing</span></div></div><button className="primary-button" onClick={()=>toast("Full report opened")}>View full report</button></article></section></>;
-}
-
-function Comparison({ toast }) {
-  const compare=[candidates[0],candidates[1],candidates[2]];
-  return <><section className="comparison-grid">{compare.map((c,i)=><article className="candidate-compare" key={c.name}><div className={`candidate-band band-${i}`}><span className="avatar">{c.initials}</span><button onClick={()=>toast(`${c.name} removed`)}>×</button></div><h3>{c.name}</h3><p>{c.role}</p><strong className="compare-score">{c.score}%</strong><small>Overall score</small></article>)}<button className="add-candidate" onClick={()=>toast("Candidate search opened")}><Plus size={20}/>Add candidate</button></section><article className="panel"><div className="panel-heading"><h2>Technical skill comparison</h2></div><div className="table-wrap"><table><thead><tr><th>Skill</th>{compare.map(c=><th key={c.name}>{c.name}</th>)}</tr></thead><tbody>{["React","JavaScript","TypeScript","CSS","Testing"].map((skill,i)=><tr key={skill}><td><strong>{skill}</strong></td>{compare.map((c,j)=><td key={c.name}><div className="mini-score"><span><i style={{width:`${Math.max(45,c.score-i*4-j*2)}%`}}/></span><strong>{Math.max(45,c.score-i*4-j*2)}%</strong></div></td>)}</tr>)}</tbody></table></div></article></>;
-}
-
-function Analytics() {
-  const trend=[{m:"Jul",applications:42,completed:28},{m:"Aug",applications:58,completed:42},{m:"Sep",applications:52,completed:38},{m:"Oct",applications:74,completed:57},{m:"Nov",applications:69,completed:61},{m:"Dec",applications:88,completed:74}];
-  return <><section className="mini-stats"><article><span>Application rate</span><strong>248</strong></article><article><span>Avg. completion time</span><strong>68m</strong></article><article><span>Candidate pass rate</span><strong>62%</strong></article><article><span>Time to shortlist</span><strong>4.2d</strong></article></section><section className="analytics-grid"><article className="panel"><div className="panel-heading"><div><h2>Application trends</h2><p>Applications and assessments completed</p></div></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={trend}><CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="m" axisLine={false} tickLine={false}/><YAxis axisLine={false} tickLine={false}/><Tooltip/><Area type="monotone" dataKey="applications" stroke="#315fea" fill="#edf3ff"/><Area type="monotone" dataKey="completed" stroke="#14233f" fill="transparent"/></AreaChart></ResponsiveContainer></div></article><article className="panel"><div className="panel-heading"><div><h2>Hiring funnel</h2><p>Candidate conversion by stage</p></div></div><div className="funnel">{[["Applied",248,100],["Invited",204,82],["Completed",184,74],["Evaluated",142,57],["Shortlisted",64,26]].map(([label,v,w])=><div key={label}><span>{label}</span><i style={{width:`${w}%`}}/><strong>{v}</strong></div>)}</div></article></section></>;
-}
-
-function SkillInsights() {
-  return <><section className="skill-overview">{[["React","92 candidates","88 avg."],["JavaScript","184 candidates","82 avg."],["CSS","156 candidates","79 avg."],["TypeScript","118 candidates","76 avg."],["Node.js","96 candidates","71 avg."]].map(([name,count,score],i)=><article key={name}><div><span className={`skill-rank rank-${i}`}>{i+1}</span><div><h3>{name}</h3><p>{count}</p></div></div><strong>{score}</strong></article>)}</section><section className="analytics-grid"><article className="panel"><div className="panel-heading"><h2>Strongest technical areas</h2></div><div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart layout="vertical" data={[{skill:"React",score:88},{skill:"JavaScript",score:82},{skill:"CSS",score:79},{skill:"TypeScript",score:76},{skill:"Node.js",score:71}]}><XAxis type="number" hide/><YAxis dataKey="skill" type="category" axisLine={false} tickLine={false} width={70}/><Tooltip/><Bar dataKey="score" fill="#315fea" radius={[0,5,5,0]}/></BarChart></ResponsiveContainer></div></article><article className="panel"><div className="panel-heading"><h2>Skill gaps</h2></div><div className="skill-gaps">{[["Testing","Low proficiency","32%"],["System design","Needs improvement","41%"],["SQL","Needs improvement","48%"]].map(([skill,status,value])=><div key={skill}><span>{skill}</span><strong>{status}</strong><b>{value}</b></div>)}</div></article></section></>;
 }
 
 function Team({ toast }) {

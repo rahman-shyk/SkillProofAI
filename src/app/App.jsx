@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, BriefcaseBusiness, ClipboardCheck, Users, Mail, ScanLine,
@@ -12,9 +12,11 @@ import { AuthProvider } from "../features/auth/AuthProvider";
 import { useAuth } from "../features/auth/authContext";
 import { DashboardProvider } from "../features/dashboard/DashboardData";
 import { useDashboard } from "../features/dashboard/dashboardContext";
-import ManagementPages from "../features/management/ManagementPages";
+import PageSkeleton from "./PageSkeleton";
 import "./app.css";
 import "./theme.css";
+
+const ManagementPages = lazy(() => import("../features/management/ManagementPages"));
 
 const navigation = [
   { section: "OVERVIEW", items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }] },
@@ -198,7 +200,7 @@ function Shell() {
         <div className="page-content">
           <Routes>
             <Route path="/" element={<Dashboard toast={toast} />} />
-            <Route path="*" element={<ManagementPages toast={toast} />} />
+            <Route path="*" element={<Suspense fallback={<PageSkeleton/>}><ManagementPages toast={toast}/></Suspense>} />
           </Routes>
         </div>
       </main>
